@@ -1,6 +1,6 @@
 /**
  * LIVE smoke test: sends the demo artwork + email to each configured provider
- * (Claude, Gemini and/or OpenAI) and checks the answer has the right shape and catches
+ * (Claude, Gemini, OpenAI and/or a local Ollama model) and checks the answer has the right shape and catches
  * the demo's known issues. Keys are read from .env.local.
  *   npm run test:live
  * Each provider makes 2 API calls (audit + brief). Providers without a key are skipped.
@@ -24,10 +24,11 @@ const providers = [
   { id: "claude" as const, enabled: !!process.env.ANTHROPIC_API_KEY },
   { id: "gemini" as const, enabled: !!process.env.GEMINI_API_KEY },
   { id: "openai" as const, enabled: !!process.env.OPENAI_API_KEY },
+  { id: "ollama" as const, enabled: !!process.env.OLLAMA_MODEL },
 ];
 
 if (!providers.some((p) => p.enabled)) {
-  console.warn("No ANTHROPIC_API_KEY, GEMINI_API_KEY or OPENAI_API_KEY in .env or .env.local: live tests skipped.");
+  console.warn("No ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENAI_API_KEY or OLLAMA_MODEL in .env or .env.local: live tests skipped.");
 }
 
 for (const p of providers) {

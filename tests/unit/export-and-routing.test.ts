@@ -40,6 +40,7 @@ describe("provider routing", () => {
     delete process.env.ANTHROPIC_API_KEY;
     delete process.env.GEMINI_API_KEY;
     delete process.env.OPENAI_API_KEY;
+    delete process.env.OLLAMA_MODEL;
     delete process.env.AI_PROVIDER;
     if (a) process.env.ANTHROPIC_API_KEY = a;
     if (g) process.env.GEMINI_API_KEY = g;
@@ -71,6 +72,13 @@ describe("provider routing", () => {
     set("a", "g", "openai", "o");
     expect(resolveProvider()).toBe("openai");
     expect(resolveProvider("gemini")).toBe("gemini");
+  });
+  it("offers the local Ollama model only when OLLAMA_MODEL is set", () => {
+    set();
+    expect(availableProviders()).not.toContain("ollama");
+    process.env.OLLAMA_MODEL = "qwen2.5vl:7b";
+    expect(availableProviders()).toEqual(["ollama"]);
+    expect(resolveProvider()).toBe("ollama");
   });
   it("ignores an unknown requested provider and uses AI_PROVIDER", () => {
     set("a", undefined, "openai", "o");

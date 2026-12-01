@@ -1,21 +1,23 @@
-/** Provider routing: Claude (Anthropic), Gemini or OpenAI, chosen per request or via AI_PROVIDER. */
+/** Provider routing: Claude (Anthropic), Gemini, OpenAI or a local Ollama model, chosen per request or via AI_PROVIDER. */
 import { callClaudeJSON, hasClaudeKey, CLAUDE_MODEL } from "./claude";
 import { callGeminiJSON, hasGeminiKey, GEMINI_MODEL, type ImageInput } from "./gemini";
 import { callOpenAIJSON, hasOpenAIKey, OPENAI_MODEL } from "./openai";
+import { callOllamaJSON, hasOllama, OLLAMA_MODEL } from "./ollama";
 
-export type Provider = "claude" | "gemini" | "openai";
+export type Provider = "claude" | "gemini" | "openai" | "ollama";
 
-const PROVIDERS: Provider[] = ["claude", "gemini", "openai"];
+const PROVIDERS: Provider[] = ["claude", "gemini", "openai", "ollama"];
 
 export function availableProviders(): Provider[] {
   const p: Provider[] = [];
   if (hasClaudeKey()) p.push("claude");
   if (hasGeminiKey()) p.push("gemini");
   if (hasOpenAIKey()) p.push("openai");
+  if (hasOllama()) p.push("ollama");
   return p;
 }
 
-/** Requested provider if its key is set; else AI_PROVIDER; else Claude, then Gemini, then OpenAI. Null = mock mode. */
+/** Requested provider if its key is set; else AI_PROVIDER; else Claude, Gemini, OpenAI, then the local model. Null = mock mode. */
 export function resolveProvider(requested?: string | null): Provider | null {
   const avail = availableProviders();
   for (const want of [requested, process.env.AI_PROVIDER]) {
@@ -26,11 +28,15 @@ export function resolveProvider(requested?: string | null): Provider | null {
 }
 
 export function modelFor(p: Provider) {
-  return p === "claude" ? CLAUDE_MODEL : p === "gemini" ? GEMINI_MODEL : OPENAI_MODEL;
+  if (p === "claude") return CLAUDE_MODEL;
+  if (p === "gemini") return GEMINI_MODEL;
+  if (p === "openai") return OPENAI_MODEL;
+  return OLLAMA_MODEL;
 }
 
 export function callAIJSON<T>(provider: Provider, opts: { system: string; prompt: string; image?: ImageInput | null }) {
   if (provider === "claude") return callClaudeJSON<T>(opts);
   if (provider === "gemini") return callGeminiJSON<T>(opts);
-  return callOpenAIJSON<T>(opts);
+  if (provider === "openai") return callOpenAIJSON<T>(opts);
+  return callOllamaJSON<T>(opts);
 }
