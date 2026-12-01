@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import type { BriefResult, LockedElement, WorkbenchRow } from "@/lib/types";
 import ArtworkViewer, { type Region } from "./ArtworkViewer";
+import { providerLabel } from "@/lib/provider-labels";
 import { briefToCleanJSON, briefToMarkdown, download, openPrintView, rowsToMarkdownTable } from "@/lib/export";
 
 export default function Workbench({
@@ -91,7 +92,7 @@ export default function Workbench({
       {/* RIGHT 60% */}
       <div className="min-w-0 space-y-5 lg:w-[60%]">
         {brief.mode === "live" && brief.model && (
-          <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm text-teal-900">Generated live by {brief.provider === "claude" ? "Claude" : "Gemini"} ({brief.model}).</div>
+          <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm text-teal-900">Generated live by {providerLabel(brief.provider)} ({brief.model}).</div>
         )}
         {brief.warning && <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-900">{brief.warning}</div>}
 

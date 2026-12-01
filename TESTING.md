@@ -39,7 +39,7 @@ npm run test:all                  # unit + API + end-to-end (no API key needed)
 
 ## Manual checklist for live mode (with your key)
 
-Do this once before the demo. Put `ANTHROPIC_API_KEY` (and optionally `GEMINI_API_KEY`) in `.env.local`, then run `npm run dev`.
+Do this once before the demo. Put `ANTHROPIC_API_KEY` (and optionally `GEMINI_API_KEY` or `OPENAI_API_KEY`) in `.env.local`, then run `npm run dev`.
 
 | # | Do this | Expect |
 |---|---|---|

@@ -36,12 +36,14 @@ describe("provider routing", () => {
   afterEach(() => {
     process.env = { ...saved };
   });
-  const set = (a?: string, g?: string, pref?: string) => {
+  const set = (a?: string, g?: string, pref?: string, o?: string) => {
     delete process.env.ANTHROPIC_API_KEY;
     delete process.env.GEMINI_API_KEY;
+    delete process.env.OPENAI_API_KEY;
     delete process.env.AI_PROVIDER;
     if (a) process.env.ANTHROPIC_API_KEY = a;
     if (g) process.env.GEMINI_API_KEY = g;
+    if (o) process.env.OPENAI_API_KEY = o;
     if (pref) process.env.AI_PROVIDER = pref;
   };
   it("returns null (demo mode) with no keys", () => {
@@ -61,6 +63,18 @@ describe("provider routing", () => {
   it("falls back to the provider that has a key", () => {
     set(undefined, "g");
     expect(resolveProvider("claude")).toBe("gemini");
+  });
+  it("supports OpenAI as a provider", () => {
+    set(undefined, undefined, undefined, "o");
+    expect(availableProviders()).toEqual(["openai"]);
+    expect(resolveProvider()).toBe("openai");
+    set("a", "g", "openai", "o");
+    expect(resolveProvider()).toBe("openai");
+    expect(resolveProvider("gemini")).toBe("gemini");
+  });
+  it("ignores an unknown requested provider and uses AI_PROVIDER", () => {
+    set("a", undefined, "openai", "o");
+    expect(resolveProvider("mistral")).toBe("openai");
   });
 });
 

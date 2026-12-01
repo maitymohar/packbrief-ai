@@ -37,7 +37,7 @@ export async function POST(req: Request) {
         mode: "mock",
         warning: forceMock
           ? "Demo mode: sample brief for the Dancing Fish demo."
-          : "Sample brief for the Dancing Fish demo (no ANTHROPIC_API_KEY or GEMINI_API_KEY set).",
+          : "Sample brief for the Dancing Fish demo (no ANTHROPIC_API_KEY, GEMINI_API_KEY or OPENAI_API_KEY set).",
       } satisfies BriefResult);
     }
 

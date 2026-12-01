@@ -1,7 +1,7 @@
 import type { AuditResult, BriefResult, BriefRow, ClarificationAnswers } from "../types";
 import { box } from "./layout";
 
-/** Canned AI output for the Dancing Fish demo, used when GEMINI_API_KEY is not set. */
+/** Canned AI output for the Dancing Fish demo, used when no AI provider key is set. */
 export const MOCK_AUDIT: AuditResult = {
   summary:
     "Read 4 panels (Front, Back, Left Side, Right Side). The email requests 5 explicit changes. 2 instructions contradict each other, 4 downstream impacts were inferred, and 2 facts are missing before a brief can be written without guessing.",

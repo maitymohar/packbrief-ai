@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 beforeAll(() => {
   delete process.env.ANTHROPIC_API_KEY;
   delete process.env.GEMINI_API_KEY;
+  delete process.env.OPENAI_API_KEY;
   process.env.PACKBRIEF_MOCK_DELAY_MS = "0";
 });
 

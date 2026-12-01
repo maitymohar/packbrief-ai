@@ -2,6 +2,7 @@
 import { useCallback, useRef, useState } from "react";
 import { Cpu, ImageUp, Loader2, Mail, ShieldCheck, Trash2 } from "lucide-react";
 import { fileToDataUrl } from "@/lib/image";
+import { providerLabel } from "@/lib/provider-labels";
 
 const ACCEPT = ["image/png", "image/jpeg", "image/webp"];
 
@@ -145,7 +146,7 @@ export default function StepInput({
             >
               {providers.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.id === "claude" ? "Claude" : "Gemini"} ({p.model})
+                  {providerLabel(p.id)} ({p.model})
                 </option>
               ))}
             </select>

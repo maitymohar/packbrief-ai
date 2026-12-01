@@ -25,7 +25,7 @@ export async function POST(req: Request) {
         mode: "mock",
         warning: forceMock
           ? "Demo mode: showing sample results for the Dancing Fish demo."
-          : "No AI key is set (ANTHROPIC_API_KEY or GEMINI_API_KEY), so these are sample results for the Dancing Fish demo. Add a key in .env.local to audit your own artwork.",
+          : "No AI key is set (ANTHROPIC_API_KEY, GEMINI_API_KEY or OPENAI_API_KEY), so these are sample results for the Dancing Fish demo. Add a key in .env.local to audit your own artwork.",
       } satisfies AuditResult);
     }
 

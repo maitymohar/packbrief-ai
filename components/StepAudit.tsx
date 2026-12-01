@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AlertTriangle, ArrowLeft, ChevronDown, FileText, Info, Loader2, OctagonAlert, ScanText, Wand2 } from "lucide-react";
 import type { AuditResult, ClarificationAnswers } from "@/lib/types";
 import ArtworkViewer, { type Region } from "./ArtworkViewer";
+import { providerLabel } from "@/lib/provider-labels";
 
 const CUSTOM = "__custom__";
 
@@ -63,7 +64,7 @@ export default function StepAudit({
 
       <div className="space-y-5 lg:col-span-3">
         {audit.mode === "live" && audit.model && (
-          <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm text-teal-900">Generated live by {audit.provider === "claude" ? "Claude" : "Gemini"} ({audit.model}).</div>
+          <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm text-teal-900">Generated live by {providerLabel(audit.provider)} ({audit.model}).</div>
         )}
         {audit.warning && (
           <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-900">{audit.warning}</div>

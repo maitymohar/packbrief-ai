@@ -79,3 +79,19 @@ describe("dataUrlBytes", () => {
     expect(dataUrlBytes("QQ==")).toBe(1);
   });
 });
+
+describe("openAIErrorMessage", () => {
+  it("explains an account with no credit", async () => {
+    const { openAIErrorMessage } = await import("@/lib/openai");
+    const msg = openAIErrorMessage(429, '{"error":{"code":"insufficient_quota","message":"You exceeded your current quota"}}');
+    expect(msg).toMatch(/no credit/);
+    // Shape OpenAI actually returns for an empty prepaid balance
+    const exhausted = '{"error":{"message":"You have no credits remaining.","type":"insufficient_quota","code":"credit_balance_exhausted"}}';
+    expect(openAIErrorMessage(429, exhausted)).toMatch(/no credit/);
+  });
+  it("explains a bad key and an unknown model", async () => {
+    const { openAIErrorMessage } = await import("@/lib/openai");
+    expect(openAIErrorMessage(401, "{}")).toMatch(/OPENAI_API_KEY/);
+    expect(openAIErrorMessage(404, '{"error":{"code":"model_not_found"}}')).toMatch(/OPENAI_MODEL/);
+  });
+});
