@@ -20,11 +20,14 @@ Production build: `npm run build && npm start`.
 npx playwright install chromium   # first time only
 npm run test:all                  # unit/API tests + 15 browser tests, no API key needed
 npm run test:live                 # optional: real Claude/Gemini/OpenAI calls using .env.local
+npm run eval                      # optional: accuracy score on the 4 sample products (eval/results.md)
 ```
 
 See [TESTING.md](TESTING.md) for what each test covers and a manual checklist for live mode.
 
 ### Demo mode (no API key needed)
+Three more sample products (oat drink, baby purée, BBQ sauce) are under **More samples** in the header; they need an AI model. See [public/samples/README.md](public/samples/README.md) for their answer keys.
+
 If none of `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` or `OPENAI_API_KEY` is set, both API routes return realistic sample results for the **Dancing Fish Granola** demo, so the full 3-step flow works offline. Click **Load Demo Data (Dancing Fish Granola)** → **Run Artwork Compliance Audit** → resolve the conflicts → **Generate Revision Brief**.
 
 Suggested demo answers: choose 450g, keep "High in Fibre", enter any nutrition values (e.g. 1990 kJ, 476 kcal, 20.1, 4.3, 58.9, 18.2, 7.9, 11.4, 0.20), and tick "reserve" for the barcode. The brief recalculates servings per pack and the per 45g column from what you enter.
@@ -52,13 +55,38 @@ Add one or more keys to `.env.local` and restart. Then upload any PNG/JPG/WEBP a
 
 With more than one key set, an **AI model** dropdown appears under the inputs in Step 1. `AI_PROVIDER=claude|gemini|openai|ollama` sets the default, which is Claude. All providers use the same prompts (`lib/prompts.ts`) and JSON schema.
 
+## Rule checks (AI + code)
+
+The AI reads the artwork and the email. Then `lib/rules` re-checks the regulatory traps **in plain code**, so they are caught even when a small or local model misses them:
+
+| Rule | What it checks | Based on |
+|---|---|---|
+| Honey for infants | Honey + "from N months" (N < 12) or a baby/toddler claim | FSA / NHS guidance (infant botulism) |
+| No added sugar | Claim on pack while the email adds sugar, honey or syrup | Reg (EC) 1924/2006, Annex |
+| Vegan | Vegan claim while honey, milk, egg etc. is in or added to the recipe | Reg (EU) 1169/2011, Art 7 |
+| Reduced [nutrient] | The actual % cut vs 25% (salt) or 30% (others) | Reg (EC) 1924/2006, Annex |
+| New allergen | An added ingredient from the 14 regulated allergens | Reg (EU) 1169/2011, Art 9, 21, Annex II |
+| Gluten free | Gluten-free claims when the supply isn't certified | Reg (EU) 828/2014 |
+| Servings maths | Recalculates "N servings of Xg" for every candidate pack size | Reg (EU) 1169/2011, Art 33, Annex XV |
+| Per-portion column | Per pouch / per serving column after a size change | Reg (EU) 1169/2011, Art 33 |
+| Source of / High in | %NRV vs threshold (7.5% per 100ml for drinks, 15% per 100g) and nutrient declared | Reg (EC) 1924/2006; FIC Annex XIII |
+| Barcode | New net quantity → new GTIN | GS1 GTIN Management Standard |
+| Recipe → nutrition | Recipe change → new nutrition values must be supplied, not estimated | Reg (EU) 1169/2011, Art 9, 30-31 |
+
+An AI finding a rule agrees with is marked **Confirmed by rule check**; one only the rule found is added as **Found by rule check**. Each shows its citation. In the brief, the servings row is recalculated by code. Rules are simplified checks for testing, not legal advice.
+
+### Accuracy score
+
+Each product has an answer key (`public/demo/expected.json`, `public/samples/*/expected.json`). `npm run eval` sends every product to a real model (one call each) and writes `eval/results.md`: AI only vs AI + rule checks. `EVAL_PROVIDER=ollama npm run eval` picks the provider.
+
 ## How it works
 
 | Step | What happens |
 |---|---|
 | 1. Upload & Email | Drag-and-drop artwork (downscaled client-side to ≤2400px) + email textarea |
 | 2. Audit & Clarify | `POST /api/audit` → Claude or Gemini reads every panel verbatim and returns **Conflicts** (amber), **Hidden Downstream Impacts** (blue) and **Missing Information** (red) |
-| 3. Review & Export | `POST /api/brief` with image, email and your answers → split-screen workbench: sticky artwork viewer (40%) with SVG `box_2d` highlight on row hover, brief table (60%) with Accept / Edit / Reject, + Add Manual Change, Locked "Do Not Change" elements, and an export bar (filter Accepted/All, Copy Markdown table, download .md / .json, printable agency brief) |
+| 2b. Rule checks | `lib/rules` runs on the email + the text the AI read; results merged into the audit (see above) |
+| 3. Review & Export | `POST /api/brief` with image, email and your answers → split-screen workbench: sticky artwork viewer (40%) with SVG `box_2d` highlight on row hover, brief table (60%) with Accept / Edit / Reject, + Add Manual Change, Locked "Do Not Change" elements, and an export bar (filter Accepted/All, Copy Markdown table, download .md / .json, **marked-up artwork PNG** with numbered boxes, printable agency brief) |
 
 Prompt rules (see `lib/prompts.ts`): read every panel verbatim; one row per location (Front weight and Back weight are separate rows); never invent nutrition values or barcode digits (`[LEAVE BLANK - RESERVED FOR GS1 BARCODE]`); return `box_2d` as `[ymin, xmin, ymax, xmax]` on a 0-1000 scale for every element.
 

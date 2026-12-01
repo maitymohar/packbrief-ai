@@ -3,6 +3,8 @@ import { callAIJSON, modelFor, resolveProvider } from "@/lib/ai";
 import { BRIEF_SYSTEM, briefPrompt } from "@/lib/prompts";
 import { buildMockBrief } from "@/lib/demo/mock";
 import { normalizeBrief, readJSONBody } from "@/lib/normalize";
+import { applyRulesToBrief } from "@/lib/rules/merge";
+import type { PanelReading } from "@/lib/types";
 import type { BriefResult, ClarificationAnswers } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -26,6 +28,8 @@ export async function POST(req: Request) {
     missing: answers?.missing ?? {},
     ...(answers?.notes ? { notes: answers.notes } : {}),
   };
+  const auditPanels = (audit as { panels_read?: PanelReading[] } | undefined)?.panels_read;
+  const panels: PanelReading[] = Array.isArray(auditPanels) ? auditPanels.filter((p) => p && typeof p.verbatim_text === "string") : [];
 
   try {
     // PACKBRIEF_FORCE_MOCK=1 forces demo responses (used by the end-to-end tests)
@@ -33,7 +37,7 @@ export async function POST(req: Request) {
     if (forceMock || !provider) {
       await new Promise((r) => setTimeout(r, Number(process.env.PACKBRIEF_MOCK_DELAY_MS ?? 1200)));
       return NextResponse.json({
-        ...buildMockBrief(safeAnswers),
+        ...applyRulesToBrief(buildMockBrief(safeAnswers), email, panels),
         mode: "mock",
         warning: forceMock
           ? "Demo mode: sample brief for the Dancing Fish demo."
@@ -49,7 +53,7 @@ export async function POST(req: Request) {
       image: { data: image },
     });
     return NextResponse.json({
-      ...normalizeBrief(result),
+      ...applyRulesToBrief(normalizeBrief(result), email, panels),
       mode: "live",
       provider,
       model: modelFor(provider),

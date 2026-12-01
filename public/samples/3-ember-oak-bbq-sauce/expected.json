@@ -1,0 +1,42 @@
+{
+  "product": "Ember & Oak Smoky Chipotle BBQ Sauce",
+  "issues": [
+    {
+      "id": "reduced_salt",
+      "label": "\"Reduced salt\" not allowed: 23.8% is below 25%",
+      "match": "reduced salt.*(25\\s?%|23\\.8|not (be )?(allowed|permitted|valid))"
+    },
+    {
+      "id": "mustard",
+      "label": "Mustard is a new allergen: bold it, fix \"No allergens\"",
+      "match": "mustard.*(allergen|bold|emphasi)|(allergen|bold|emphasi).*mustard"
+    },
+    {
+      "id": "vegan",
+      "label": "Honey makes the \"Vegan\" roundel invalid",
+      "match": "vegan"
+    },
+    {
+      "id": "heat",
+      "label": "Conflict: heat level Hot (point 4) vs Medium (P.S.)",
+      "match": "heat|medium|hot",
+      "kind": "conflict"
+    },
+    {
+      "id": "servings",
+      "label": "Servings: approx. 38 × 470/500 ≈ 36",
+      "match": "\\b36\\b"
+    },
+    {
+      "id": "nutrition",
+      "label": "New nutrition values needed (honey + mustard)",
+      "match": "nutrition",
+      "kind": "missing"
+    },
+    {
+      "id": "barcode",
+      "label": "New barcode for the new volume",
+      "match": "barcode|gtin|ean"
+    }
+  ]
+}

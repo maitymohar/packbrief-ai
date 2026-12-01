@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
-import { AlertTriangle, ArrowLeft, ChevronDown, FileText, Info, Loader2, OctagonAlert, ScanText, Wand2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ChevronDown, FileText, Info, Loader2, OctagonAlert, ScanText, ShieldCheck, Wand2 } from "lucide-react";
 import type { AuditResult, ClarificationAnswers } from "@/lib/types";
 import ArtworkViewer, { type Region } from "./ArtworkViewer";
 import { providerLabel } from "@/lib/provider-labels";
+import RuleBadge from "./RuleBadge";
+import LoadingText from "./LoadingText";
 
 const CUSTOM = "__custom__";
 
@@ -69,6 +71,21 @@ export default function StepAudit({
         {audit.warning && (
           <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm text-sky-900">{audit.warning}</div>
         )}
+        {audit.rule_stats && audit.rule_stats.findings > 0 && (
+          <div className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-900">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              <b>Compliance rule checks:</b> {audit.rule_stats.findings} issue{audit.rule_stats.findings === 1 ? "" : "s"} found by code.{" "}
+              {audit.rule_stats.confirmed} confirmed what the AI reported
+              {audit.rule_stats.added > 0 ? (
+                <>
+                  , <b>{audit.rule_stats.added} added that the AI missed</b>
+                </>
+              ) : null}
+              . Each one cites the regulation it is based on.
+            </span>
+          </div>
+        )}
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-start gap-3">
             <ScanText className="mt-0.5 h-5 w-5 shrink-0 text-teal-700" />
@@ -112,6 +129,7 @@ export default function StepAudit({
                     <h4 className="font-medium">{c.title}</h4>
                   </div>
                   <p className="mb-2 text-sm text-slate-600">{c.description}</p>
+                  <div className="mb-2"><RuleBadge rule={c.rule} showNote={c.rule?.status === "confirmed"} /></div>
                   {c.sources?.length > 0 && (
                     <ul className="mb-3 space-y-1">
                       {c.sources.map((s, i) => (
@@ -175,6 +193,7 @@ export default function StepAudit({
                 </div>
                 <h4 className="text-sm font-medium">{h.title}</h4>
                 <p className="mt-1 text-xs text-slate-600">{h.description}</p>
+                <RuleBadge rule={h.rule} showNote={h.rule?.status === "confirmed"} />
                 <div className="mt-2 flex flex-wrap gap-1">
                   {h.affected_elements.map((e) => (
                     <span key={e} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">{e}</span>
@@ -209,6 +228,7 @@ export default function StepAudit({
                     )}
                   </div>
                   <p className="mb-3 text-sm text-slate-600">{m.description}</p>
+                  {m.rule && <div className="-mt-2 mb-3"><RuleBadge rule={m.rule} showNote={m.rule.status === "confirmed"} /></div>}
                   {m.allow_reserve && (
                     <label className="mb-3 flex items-center gap-2 text-sm">
                       <input type="checkbox" checked={!!a?.reserve} onChange={(e) => setReserve(m.id, e.target.checked)} className="accent-red-600" />
@@ -268,7 +288,7 @@ export default function StepAudit({
             className="ml-auto flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 font-semibold text-white shadow-lg shadow-teal-700/20 hover:bg-teal-800 disabled:opacity-60"
           >
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Wand2 className="h-5 w-5" />}
-            {loading ? "Writing brief…" : "Generate Revision Brief"}
+            {loading ? <LoadingText steps={["Writing brief…", "Splitting changes by location…", "Listing locked elements…", "Checking the servings maths…", "Almost there…"]} every={8000} /> : "Generate Revision Brief"}
             {!loading && <FileText className="h-4 w-4 opacity-70" />}
           </button>
         </div>

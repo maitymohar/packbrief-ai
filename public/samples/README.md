@@ -6,6 +6,7 @@ Each folder has:
 - `artwork.png`: the flat packaging artwork (upload this in Step 1)
 - `email.txt`: the product team's change request (paste this into the email box)
 - `artwork.svg`: the source image (regenerate the PNGs with `node scripts/render-samples.mjs`)
+- `expected.json`: the answer key below, in a form `npm run eval` can score
 
 The answer key below lists what a good audit should find. Use it to judge how well each AI model does. Regulatory notes follow EU/UK food labelling rules and are simplified for testing.
 
@@ -77,6 +78,6 @@ The answer key below lists what a good audit should find. Use it to judge how we
 ## How to run a test
 
 1. `npm run dev`, open http://localhost:3000
-2. Step 1: upload `artwork.png`, paste `email.txt`, pick a model, run the audit
+2. Click **More samples** in the header and pick a product (or upload `artwork.png` and paste `email.txt` yourself), pick a model, run the audit
 3. Compare the Conflicts, Hidden Impacts and Missing Information cards with the answer key above
 4. Answer the questions, generate the brief, and check the rows (one row per location, numbers recalculated, no invented nutrition values)

@@ -1,8 +1,8 @@
 /**
- * Generates the extra sample artworks in samples/ (all brands, people and addresses are fictional).
+ * Generates the extra sample artworks in public/samples/ (all brands, people and addresses are fictional).
  *   node scripts/render-samples.mjs
  * Each product is a flat dieline: panels left to right, blocks flowing top to bottom.
- * Writes samples/<slug>/artwork.svg and artwork.png (PNG rendered with Playwright).
+ * Writes public/samples/<slug>/artwork.svg and artwork.png (PNG rendered with Playwright).
  */
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -343,13 +343,13 @@ const products = [
 const browser = await chromium.launch();
 for (const p of products) {
   const { svg, W, H } = renderProduct(p);
-  const dir = new URL(`../samples/${p.slug}/`, import.meta.url);
+  const dir = new URL(`../public/samples/${p.slug}/`, import.meta.url);
   mkdirSync(dir, { recursive: true });
   writeFileSync(new URL("artwork.svg", dir), svg);
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   await page.setContent(`<html><body style="margin:0">${svg}</body></html>`);
   await page.screenshot({ path: new URL("artwork.png", dir).pathname, clip: { x: 0, y: 0, width: W, height: H } });
   await page.close();
-  console.log(`wrote samples/${p.slug}/artwork.png (${W}x${H})`);
+  console.log(`wrote public/samples/${p.slug}/artwork.png (${W}x${H})`);
 }
 await browser.close();

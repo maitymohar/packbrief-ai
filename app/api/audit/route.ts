@@ -3,6 +3,7 @@ import { callAIJSON, modelFor, resolveProvider } from "@/lib/ai";
 import { AUDIT_SYSTEM, auditPrompt } from "@/lib/prompts";
 import { MOCK_AUDIT } from "@/lib/demo/mock";
 import { normalizeAudit, readJSONBody } from "@/lib/normalize";
+import { mergeRulesIntoAudit } from "@/lib/rules/merge";
 import type { AuditResult } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -21,7 +22,7 @@ export async function POST(req: Request) {
     if (forceMock || !provider) {
       await new Promise((r) => setTimeout(r, Number(process.env.PACKBRIEF_MOCK_DELAY_MS ?? 1200))); // feel like a real call in demos
       return NextResponse.json({
-        ...MOCK_AUDIT,
+        ...mergeRulesIntoAudit(MOCK_AUDIT, email),
         mode: "mock",
         warning: forceMock
           ? "Demo mode: showing sample results for the Dancing Fish demo."
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
 
     const result = await callAIJSON<unknown>(provider, { system: AUDIT_SYSTEM, prompt: auditPrompt(email), image: { data: image } });
     return NextResponse.json({
-      ...normalizeAudit(result),
+      ...mergeRulesIntoAudit(normalizeAudit(result), email),
       mode: "live",
       provider,
       model: modelFor(provider),

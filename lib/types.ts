@@ -8,6 +8,16 @@ export interface PanelReading {
   verbatim_text: string;
 }
 
+/** Set when a deterministic rule checked this finding (see lib/rules). */
+export interface RuleCheck {
+  id: string;
+  regulation: string;
+  /** "confirmed": the AI found it and the rule agrees. "added": only the rule found it. */
+  status: "confirmed" | "added";
+  /** The rule's own explanation / calculation, shown when it adds detail to the AI's text. */
+  note?: string;
+}
+
 export interface Conflict {
   id: string;
   title: string;
@@ -16,6 +26,7 @@ export interface Conflict {
   options: string[];
   allow_custom: boolean;
   box_2d?: Box2D | null;
+  rule?: RuleCheck;
 }
 
 export interface HiddenImpact {
@@ -25,6 +36,7 @@ export interface HiddenImpact {
   affected_elements: string[];
   severity: "high" | "medium" | "low";
   box_2d?: Box2D | null;
+  rule?: RuleCheck;
 }
 
 export interface MissingField {
@@ -41,6 +53,7 @@ export interface MissingInfo {
   /** If the user may leave it blank and reserve the space instead (e.g. GS1 barcode) */
   allow_reserve?: boolean;
   fields: MissingField[];
+  rule?: RuleCheck;
 }
 
 export interface AuditResult {
@@ -53,6 +66,8 @@ export interface AuditResult {
   conflicts: Conflict[];
   hidden_impacts: HiddenImpact[];
   missing_info: MissingInfo[];
+  /** How the rule checks changed this audit. */
+  rule_stats?: { findings: number; confirmed: number; added: number };
 }
 
 export interface ClarificationAnswers {
@@ -74,6 +89,7 @@ export interface BriefRow {
   tag: ChangeTag;
   source: string;
   box_2d: Box2D | null;
+  rule?: RuleCheck;
 }
 
 export interface LockedElement {

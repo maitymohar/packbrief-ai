@@ -187,6 +187,42 @@ test.describe("Step 3: revision brief workbench", () => {
   });
 });
 
+test.describe("Winning features", () => {
+  test("rule checks confirm the AI's findings and cite regulations", async ({ page }) => {
+    await loadDemoAndAudit(page);
+    await expect(page.getByText(/Compliance rule checks:/)).toBeVisible();
+    await expect(page.getByText(/6 confirmed what the AI reported/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Confirmed by rule check/ }).first()).toBeVisible();
+    await expect(page.getByText(/infant botulism/i).first()).toBeVisible();
+  });
+
+  test("brief marks the servings row as checked by a rule", async ({ page }) => {
+    await loadDemoAndAudit(page);
+    await answerAndGenerate(page);
+    await expect(row(page, "Servings per pack")).toContainText("Confirmed by rule check");
+    await expect(row(page, "Servings per pack")).toContainText("Annex XV");
+  });
+
+  test("More samples menu loads another product", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /More samples/ }).click();
+    await page.getByRole("menuitem", { name: /Ember & Oak BBQ Sauce/ }).click();
+    await expect(page.getByAltText("Artwork preview")).toBeVisible();
+    await expect(page.getByRole("textbox").first()).toHaveValue(/Smoky Chipotle BBQ/);
+    await expect(page.getByText("ember-oak-bbq-500ml-label.png")).toBeVisible();
+  });
+
+  test("exports a marked-up artwork PNG", async ({ page }) => {
+    await loadDemoAndAudit(page);
+    await answerAndGenerate(page);
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Marked-up artwork" }).click()]);
+    expect(dl.suggestedFilename()).toBe("marked-up-artwork.png");
+    const bytes = fs.readFileSync((await dl.path())!);
+    expect(bytes.subarray(1, 4).toString()).toBe("PNG");
+    expect(bytes.length).toBeGreaterThan(50_000);
+  });
+});
+
 test("no console errors during the full flow", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

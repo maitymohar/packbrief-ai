@@ -6,6 +6,7 @@ import StepInput from "@/components/StepInput";
 import StepAudit from "@/components/StepAudit";
 import Workbench from "@/components/Workbench";
 import { DEMO_EMAIL } from "@/lib/demo/email";
+import { SAMPLES } from "@/lib/demo/samples";
 import { normBox, urlToDataUrl } from "@/lib/image";
 import type { AuditResult, BriefResult, ClarificationAnswers, WorkbenchRow } from "@/lib/types";
 
@@ -64,13 +65,22 @@ export default function Home() {
     setMaxStep(1);
   };
 
-  const loadDemo = async () => {
+  const loadDemo = async (sampleId?: string) => {
+    const sample = SAMPLES.find((s) => s.id === sampleId);
     setLoading("demo");
     setError(null);
     try {
-      setImage(await urlToDataUrl(DEMO_IMAGE));
-      setImageName("dancing-fish-honey-almond-500g-artwork.png");
-      setEmail(DEMO_EMAIL);
+      if (sample) {
+        const res = await fetch(sample.email);
+        if (!res.ok) throw new Error(`Could not load the sample email (${res.status}).`);
+        setEmail(await res.text());
+        setImage(await urlToDataUrl(sample.image));
+        setImageName(sample.fileName);
+      } else {
+        setImage(await urlToDataUrl(DEMO_IMAGE));
+        setImageName("dancing-fish-honey-almond-500g-artwork.png");
+        setEmail(DEMO_EMAIL);
+      }
       setAudit(null);
       setBrief(null);
       setRows([]);
@@ -132,7 +142,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <Header step={step} maxStep={maxStep} onStep={go} onLoadDemo={loadDemo} demoLoading={loading === "demo"} />
+      <Header step={step} maxStep={maxStep} onStep={go} onLoadDemo={loadDemo} demoLoading={loading === "demo"} samplesNeedAI={providers.length === 0} />
       <main className="px-4 py-6 md:px-6">
         {error && (
           <div className="mx-auto mb-4 flex max-w-4xl items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">

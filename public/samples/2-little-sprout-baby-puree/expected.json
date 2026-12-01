@@ -1,0 +1,36 @@
+{
+  "product": "Little Sprout Apple & Mango Purée",
+  "issues": [
+    {
+      "id": "honey",
+      "label": "Honey must not be given under 12 months (conflicts with 6/4 months)",
+      "match": "12 months|botulism"
+    },
+    {
+      "id": "no_added_sugar",
+      "label": "Honey makes \"No added sugar\" untrue",
+      "match": "no added sugar.*(honey|sweet|added sugar)|honey.*no added sugar"
+    },
+    {
+      "id": "vegan",
+      "label": "\"Suitable for vegans\" conflicts with honey",
+      "match": "vegan"
+    },
+    {
+      "id": "per_pouch",
+      "label": "Per pouch column must be recalculated for 100g",
+      "match": "per pouch|per[- ]pack|column"
+    },
+    {
+      "id": "nutrition",
+      "label": "New nutrition values needed for the honey recipe",
+      "match": "nutrition",
+      "kind": "missing"
+    },
+    {
+      "id": "barcode",
+      "label": "New barcode for the new weight",
+      "match": "barcode|gtin|ean"
+    }
+  ]
+}

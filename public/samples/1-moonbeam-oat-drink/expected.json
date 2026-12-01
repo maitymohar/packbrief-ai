@@ -1,0 +1,36 @@
+{
+  "product": "Moonbeam Oat Drink",
+  "issues": [
+    {
+      "id": "no_added_sugar",
+      "label": "\"No added sugar\" must go (cane sugar added)",
+      "match": "no added sugar"
+    },
+    {
+      "id": "gluten",
+      "label": "Gluten-free claims can't stay (uncertified oats)",
+      "match": "gluten"
+    },
+    {
+      "id": "calcium",
+      "label": "Calcium claim: declare calcium in the nutrition table",
+      "match": "calcium"
+    },
+    {
+      "id": "servings",
+      "label": "Servings: 1L ÷ 200ml = 5",
+      "match": "\\b5 servings|servings[^.]{0,40}\\b5\\b|\\b5\\b[^.]{0,20}servings"
+    },
+    {
+      "id": "per_serving",
+      "label": "Per-serving column must be recalculated for 200ml",
+      "match": "per[- ]serving|per 250\\s?ml|per 200\\s?ml|column"
+    },
+    {
+      "id": "nutrition",
+      "label": "New nutrition values needed for the new recipe",
+      "match": "nutrition",
+      "kind": "missing"
+    }
+  ]
+}

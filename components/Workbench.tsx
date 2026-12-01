@@ -1,11 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
 import {
-  Ban, Check, CheckCheck, ClipboardCopy, Download, FileJson, FileText, Lock, Pencil, Plus, Printer, RotateCcw, Save, Trash2, X,
+  Ban, Check, CheckCheck, ClipboardCopy, Download, FileJson, FileText, ImageDown, Lock, Pencil, Plus, Printer, RotateCcw, Save, Trash2, X,
 } from "lucide-react";
 import type { BriefResult, LockedElement, WorkbenchRow } from "@/lib/types";
 import ArtworkViewer, { type Region } from "./ArtworkViewer";
 import { providerLabel } from "@/lib/provider-labels";
+import RuleBadge from "./RuleBadge";
+import { briefMarkupItems, renderMarkedArtwork } from "@/lib/markup";
 import { briefToCleanJSON, briefToMarkdown, download, openPrintView, rowsToMarkdownTable } from "@/lib/export";
 
 export default function Workbench({
@@ -79,6 +81,9 @@ export default function Workbench({
   };
 
   const md = () => briefToMarkdown(brief.title, exportRows, locked, brief.agency_notes);
+
+  /** Artwork with numbered boxes matching the exported rows (1..n) and locked elements (L1..n). */
+  const markedArtwork = async () => (image ? renderMarkedArtwork(image, briefMarkupItems(exportRows, locked)) : null);
 
   return (
     <div className="mx-auto flex max-w-[1800px] flex-col gap-6 lg:flex-row">
@@ -166,6 +171,7 @@ export default function Workbench({
                         {r.manual ? "Manual" : r.tag}
                       </span>
                       <div>{r.reason}</div>
+                      <RuleBadge rule={r.rule} showNote={false} />
                     </td>
                     <td className="max-w-[130px] px-3 py-2 text-xs text-slate-500">{r.source}</td>
                     <td className={`sticky right-0 px-2 py-2 shadow-[-6px_0_8px_-6px_rgba(0,0,0,0.12)] ${hover === r.id ? "bg-teal-50" : "bg-white"}`}>
@@ -259,8 +265,32 @@ export default function Workbench({
             <ExportBtn onClick={() => download("agency-brief.json", briefToCleanJSON(brief.title, exportRows, locked, brief.agency_notes), "application/json")}>
               <FileJson className="h-4 w-4" /> .json
             </ExportBtn>
+            <ExportBtn
+              onClick={async () => {
+                try {
+                  const url = await markedArtwork();
+                  if (!url) return flash("No artwork to mark up");
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = "marked-up-artwork.png";
+                  a.click();
+                } catch (e) {
+                  flash((e as Error).message);
+                }
+              }}
+            >
+              <ImageDown className="h-4 w-4" /> Marked-up artwork
+            </ExportBtn>
             <button
-              onClick={() => openPrintView(brief.title, exportRows, locked, brief.agency_notes, image)}
+              onClick={async () => {
+                let marked: string | null = null;
+                try {
+                  marked = await markedArtwork();
+                } catch {
+                  /* fall back to the plain artwork */
+                }
+                openPrintView(brief.title, exportRows, locked, brief.agency_notes, marked ?? image, !!marked);
+              }}
               className="flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800"
             >
               <Download className="h-4 w-4" /> Download Clean Agency Brief <Printer className="h-3.5 w-3.5 opacity-70" />

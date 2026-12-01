@@ -1,0 +1,37 @@
+{
+  "product": "Dancing Fish Honey Almond Crunch Granola",
+  "issues": [
+    {
+      "id": "weight",
+      "label": "Conflict: 400g (point 1) vs 450g (P.S.)",
+      "match": "(400\\s?g.*450\\s?g|450\\s?g.*400\\s?g)",
+      "kind": "conflict"
+    },
+    {
+      "id": "fibre",
+      "label": "Conflict: change \"High in Fibre\" (point 5) vs keep it (P.S.)",
+      "match": "fibre",
+      "kind": "conflict"
+    },
+    {
+      "id": "servings",
+      "label": "Servings per pack must be recalculated (450g → 10, 400g → approx. 9)",
+      "match": "serving"
+    },
+    {
+      "id": "honey",
+      "label": "Honey + toddler claim: \"Not suitable for infants under 12 months\"",
+      "match": "12 months|infant|botulism"
+    },
+    {
+      "id": "nutrition",
+      "label": "New nutrition values needed for the new recipe",
+      "match": "nutrition"
+    },
+    {
+      "id": "barcode",
+      "label": "New barcode pending: leave the space blank",
+      "match": "barcode|gtin|ean"
+    }
+  ]
+}

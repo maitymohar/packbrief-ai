@@ -1,0 +1,473 @@
+{
+  "provider": "ollama",
+  "model": "qwen2.5vl:7b",
+  "results": [
+    {
+      "id": "dancing-fish",
+      "product": "Dancing Fish Honey Almond Crunch Granola",
+      "seconds": 57,
+      "ai": {
+        "found": 3,
+        "total": 6,
+        "hits": [
+          {
+            "id": "weight",
+            "label": "Conflict: 400g (point 1) vs 450g (P.S.)",
+            "found": false
+          },
+          {
+            "id": "fibre",
+            "label": "Conflict: change \"High in Fibre\" (point 5) vs keep it (P.S.)",
+            "found": true
+          },
+          {
+            "id": "servings",
+            "label": "Servings per pack must be recalculated (450g → 10, 400g → approx. 9)",
+            "found": true
+          },
+          {
+            "id": "honey",
+            "label": "Honey + toddler claim: \"Not suitable for infants under 12 months\"",
+            "found": false
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed for the new recipe",
+            "found": false
+          },
+          {
+            "id": "barcode",
+            "label": "New barcode pending: leave the space blank",
+            "found": true
+          }
+        ]
+      },
+      "aiRules": {
+        "found": 6,
+        "total": 6,
+        "hits": [
+          {
+            "id": "weight",
+            "label": "Conflict: 400g (point 1) vs 450g (P.S.)",
+            "found": true
+          },
+          {
+            "id": "fibre",
+            "label": "Conflict: change \"High in Fibre\" (point 5) vs keep it (P.S.)",
+            "found": true
+          },
+          {
+            "id": "servings",
+            "label": "Servings per pack must be recalculated (450g → 10, 400g → approx. 9)",
+            "found": true
+          },
+          {
+            "id": "honey",
+            "label": "Honey + toddler claim: \"Not suitable for infants under 12 months\"",
+            "found": true
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed for the new recipe",
+            "found": true
+          },
+          {
+            "id": "barcode",
+            "label": "New barcode pending: leave the space blank",
+            "found": true
+          }
+        ]
+      },
+      "rules": {
+        "found": 6,
+        "total": 6,
+        "hits": [
+          {
+            "id": "weight",
+            "label": "Conflict: 400g (point 1) vs 450g (P.S.)",
+            "found": true
+          },
+          {
+            "id": "fibre",
+            "label": "Conflict: change \"High in Fibre\" (point 5) vs keep it (P.S.)",
+            "found": true
+          },
+          {
+            "id": "servings",
+            "label": "Servings per pack must be recalculated (450g → 10, 400g → approx. 9)",
+            "found": true
+          },
+          {
+            "id": "honey",
+            "label": "Honey + toddler claim: \"Not suitable for infants under 12 months\"",
+            "found": true
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed for the new recipe",
+            "found": true
+          },
+          {
+            "id": "barcode",
+            "label": "New barcode pending: leave the space blank",
+            "found": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "1-moonbeam-oat-drink",
+      "product": "Moonbeam Oat Drink",
+      "seconds": 58,
+      "ai": {
+        "found": 3,
+        "total": 6,
+        "hits": [
+          {
+            "id": "no_added_sugar",
+            "label": "\"No added sugar\" must go (cane sugar added)",
+            "found": false
+          },
+          {
+            "id": "gluten",
+            "label": "Gluten-free claims can't stay (uncertified oats)",
+            "found": true
+          },
+          {
+            "id": "calcium",
+            "label": "Calcium claim: declare calcium in the nutrition table",
+            "found": false
+          },
+          {
+            "id": "servings",
+            "label": "Servings: 1L ÷ 200ml = 5",
+            "found": true
+          },
+          {
+            "id": "per_serving",
+            "label": "Per-serving column must be recalculated for 200ml",
+            "found": false
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed for the new recipe",
+            "found": true
+          }
+        ]
+      },
+      "aiRules": {
+        "found": 6,
+        "total": 6,
+        "hits": [
+          {
+            "id": "no_added_sugar",
+            "label": "\"No added sugar\" must go (cane sugar added)",
+            "found": true
+          },
+          {
+            "id": "gluten",
+            "label": "Gluten-free claims can't stay (uncertified oats)",
+            "found": true
+          },
+          {
+            "id": "calcium",
+            "label": "Calcium claim: declare calcium in the nutrition table",
+            "found": true
+          },
+          {
+            "id": "servings",
+            "label": "Servings: 1L ÷ 200ml = 5",
+            "found": true
+          },
+          {
+            "id": "per_serving",
+            "label": "Per-serving column must be recalculated for 200ml",
+            "found": true
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed for the new recipe",
+            "found": true
+          }
+        ]
+      },
+      "rules": {
+        "found": 6,
+        "total": 6,
+        "hits": [
+          {
+            "id": "no_added_sugar",
+            "label": "\"No added sugar\" must go (cane sugar added)",
+            "found": true
+          },
+          {
+            "id": "gluten",
+            "label": "Gluten-free claims can't stay (uncertified oats)",
+            "found": true
+          },
+          {
+            "id": "calcium",
+            "label": "Calcium claim: declare calcium in the nutrition table",
+            "found": true
+          },
+          {
+            "id": "servings",
+            "label": "Servings: 1L ÷ 200ml = 5",
+            "found": true
+          },
+          {
+            "id": "per_serving",
+            "label": "Per-serving column must be recalculated for 200ml",
+            "found": true
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed for the new recipe",
+            "found": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "2-little-sprout-baby-puree",
+      "product": "Little Sprout Apple & Mango Purée",
+      "seconds": 35,
+      "ai": {
+        "found": 3,
+        "total": 6,
+        "hits": [
+          {
+            "id": "honey",
+            "label": "Honey must not be given under 12 months (conflicts with 6/4 months)",
+            "found": false
+          },
+          {
+            "id": "no_added_sugar",
+            "label": "Honey makes \"No added sugar\" untrue",
+            "found": true
+          },
+          {
+            "id": "vegan",
+            "label": "\"Suitable for vegans\" conflicts with honey",
+            "found": false
+          },
+          {
+            "id": "per_pouch",
+            "label": "Per pouch column must be recalculated for 100g",
+            "found": true
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed for the honey recipe",
+            "found": false
+          },
+          {
+            "id": "barcode",
+            "label": "New barcode for the new weight",
+            "found": true
+          }
+        ]
+      },
+      "aiRules": {
+        "found": 6,
+        "total": 6,
+        "hits": [
+          {
+            "id": "honey",
+            "label": "Honey must not be given under 12 months (conflicts with 6/4 months)",
+            "found": true
+          },
+          {
+            "id": "no_added_sugar",
+            "label": "Honey makes \"No added sugar\" untrue",
+            "found": true
+          },
+          {
+            "id": "vegan",
+            "label": "\"Suitable for vegans\" conflicts with honey",
+            "found": true
+          },
+          {
+            "id": "per_pouch",
+            "label": "Per pouch column must be recalculated for 100g",
+            "found": true
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed for the honey recipe",
+            "found": true
+          },
+          {
+            "id": "barcode",
+            "label": "New barcode for the new weight",
+            "found": true
+          }
+        ]
+      },
+      "rules": {
+        "found": 6,
+        "total": 6,
+        "hits": [
+          {
+            "id": "honey",
+            "label": "Honey must not be given under 12 months (conflicts with 6/4 months)",
+            "found": true
+          },
+          {
+            "id": "no_added_sugar",
+            "label": "Honey makes \"No added sugar\" untrue",
+            "found": true
+          },
+          {
+            "id": "vegan",
+            "label": "\"Suitable for vegans\" conflicts with honey",
+            "found": true
+          },
+          {
+            "id": "per_pouch",
+            "label": "Per pouch column must be recalculated for 100g",
+            "found": true
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed for the honey recipe",
+            "found": true
+          },
+          {
+            "id": "barcode",
+            "label": "New barcode for the new weight",
+            "found": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "3-ember-oak-bbq-sauce",
+      "product": "Ember & Oak Smoky Chipotle BBQ Sauce",
+      "seconds": 37,
+      "ai": {
+        "found": 2,
+        "total": 7,
+        "hits": [
+          {
+            "id": "reduced_salt",
+            "label": "\"Reduced salt\" not allowed: 23.8% is below 25%",
+            "found": false
+          },
+          {
+            "id": "mustard",
+            "label": "Mustard is a new allergen: bold it, fix \"No allergens\"",
+            "found": false
+          },
+          {
+            "id": "vegan",
+            "label": "Honey makes the \"Vegan\" roundel invalid",
+            "found": false
+          },
+          {
+            "id": "heat",
+            "label": "Conflict: heat level Hot (point 4) vs Medium (P.S.)",
+            "found": true
+          },
+          {
+            "id": "servings",
+            "label": "Servings: approx. 38 × 470/500 ≈ 36",
+            "found": false
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed (honey + mustard)",
+            "found": true
+          },
+          {
+            "id": "barcode",
+            "label": "New barcode for the new volume",
+            "found": false
+          }
+        ]
+      },
+      "aiRules": {
+        "found": 7,
+        "total": 7,
+        "hits": [
+          {
+            "id": "reduced_salt",
+            "label": "\"Reduced salt\" not allowed: 23.8% is below 25%",
+            "found": true
+          },
+          {
+            "id": "mustard",
+            "label": "Mustard is a new allergen: bold it, fix \"No allergens\"",
+            "found": true
+          },
+          {
+            "id": "vegan",
+            "label": "Honey makes the \"Vegan\" roundel invalid",
+            "found": true
+          },
+          {
+            "id": "heat",
+            "label": "Conflict: heat level Hot (point 4) vs Medium (P.S.)",
+            "found": true
+          },
+          {
+            "id": "servings",
+            "label": "Servings: approx. 38 × 470/500 ≈ 36",
+            "found": true
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed (honey + mustard)",
+            "found": true
+          },
+          {
+            "id": "barcode",
+            "label": "New barcode for the new volume",
+            "found": true
+          }
+        ]
+      },
+      "rules": {
+        "found": 7,
+        "total": 7,
+        "hits": [
+          {
+            "id": "reduced_salt",
+            "label": "\"Reduced salt\" not allowed: 23.8% is below 25%",
+            "found": true
+          },
+          {
+            "id": "mustard",
+            "label": "Mustard is a new allergen: bold it, fix \"No allergens\"",
+            "found": true
+          },
+          {
+            "id": "vegan",
+            "label": "Honey makes the \"Vegan\" roundel invalid",
+            "found": true
+          },
+          {
+            "id": "heat",
+            "label": "Conflict: heat level Hot (point 4) vs Medium (P.S.)",
+            "found": true
+          },
+          {
+            "id": "servings",
+            "label": "Servings: approx. 38 × 470/500 ≈ 36",
+            "found": true
+          },
+          {
+            "id": "nutrition",
+            "label": "New nutrition values needed (honey + mustard)",
+            "found": true
+          },
+          {
+            "id": "barcode",
+            "label": "New barcode for the new volume",
+            "found": true
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { useCallback, useRef, useState } from "react";
 import { Cpu, ImageUp, Loader2, Mail, ShieldCheck, Trash2 } from "lucide-react";
 import { fileToDataUrl } from "@/lib/image";
 import { providerLabel } from "@/lib/provider-labels";
+import LoadingText from "./LoadingText";
 
 const ACCEPT = ["image/png", "image/jpeg", "image/webp"];
 
@@ -160,7 +161,11 @@ export default function StepInput({
           className="flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-teal-700/20 hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ShieldCheck className="h-5 w-5" />}
-          {loading ? "Reading every panel…" : "Run Artwork Compliance Audit"}
+          {loading ? (
+            <LoadingText steps={["Reading every panel…", "Copying the small print…", "Comparing the email with the pack…", "Looking for conflicts…", "Working out downstream impacts…", "Running compliance rule checks…", "Almost there…"]} every={provider === "ollama" ? 10000 : 5000} />
+          ) : (
+            "Run Artwork Compliance Audit"
+          )}
         </button>
         {!image && <p className="text-xs text-slate-500">Tip: an artwork image is required for a live audit. Use the demo button to try it instantly.</p>}
       </div>

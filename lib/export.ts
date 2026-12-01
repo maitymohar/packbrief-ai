@@ -7,7 +7,7 @@ export function rowsToMarkdownTable(rows: WorkbenchRow[]) {
   const body = rows
     .map(
       (r, i) =>
-        `| ${i + 1} | ${r.status} | ${cell(r.element)} | ${cell(r.current_value)} | ${cell(r.new_value)} | ${cell(r.location)} | ${cell(r.reason)} | ${r.manual ? "Manual" : r.tag} | ${cell(r.source)} |`
+        `| ${i + 1} | ${r.status} | ${cell(r.element)} | ${cell(r.current_value)} | ${cell(r.new_value)} | ${cell(r.location)} | ${cell(r.reason)} | ${r.manual ? "Manual" : r.tag} | ${cell(r.source)}${r.rule ? ` (rule check: ${cell(r.rule.regulation)})` : ""} |`
     )
     .join("\n");
   return `${head}\n${body}`;
@@ -49,6 +49,7 @@ export function briefToCleanJSON(title: string, rows: WorkbenchRow[], locked: Lo
         tag: r.manual ? "Manual" : r.tag,
         source: r.source,
         box_2d: r.box_2d,
+        ...(r.rule ? { rule_check: { id: r.rule.id, regulation: r.rule.regulation } } : {}),
       })),
       do_not_change: locked.map(({ element, location, current_value }) => ({ element, location, current_value })),
       agency_notes: notes,
@@ -70,7 +71,7 @@ export function download(filename: string, content: string, mime: string) {
 
 const h = (s: string) => (s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-export function openPrintView(title: string, rows: WorkbenchRow[], locked: LockedElement[], notes: string[], image?: string | null) {
+export function openPrintView(title: string, rows: WorkbenchRow[], locked: LockedElement[], notes: string[], image?: string | null, marked = false) {
   const w = window.open("", "_blank");
   if (!w) return;
   w.document.write(`<!doctype html><html><head><title>${h(title)}</title>
@@ -80,7 +81,7 @@ export function openPrintView(title: string, rows: WorkbenchRow[], locked: Locke
   .meta{color:#64748b;margin-bottom:16px}
   table{border-collapse:collapse;width:100%} th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:top}
   th{background:#f1f5f9} .new{font-weight:600;color:#0f766e} .tag{font-size:10px;padding:1px 6px;border-radius:9px;background:#e0e7ff}
-  .inf{background:#ede9fe} .locked td{background:#fef2f2} img{max-width:100%;border:1px solid #e2e8f0;margin-top:8px}
+  .inf{background:#ede9fe} .rule{font-size:10px;color:#047857} .locked td{background:#fef2f2} img{max-width:100%;border:1px solid #e2e8f0;margin-top:8px}
   @media print{button{display:none}}
 </style></head><body>
 <button onclick="window.print()" style="float:right;padding:8px 14px">Print / Save as PDF</button>
@@ -90,16 +91,16 @@ export function openPrintView(title: string, rows: WorkbenchRow[], locked: Locke
 ${rows
   .map(
     (r, i) =>
-      `<tr><td>${i + 1}</td><td>${h(r.element)}</td><td>${h(r.current_value)}</td><td class="new">${h(r.new_value)}</td><td>${h(r.location)}</td><td>${h(r.reason)}</td><td><span class="tag ${r.tag === "Inferred" ? "inf" : ""}">${r.manual ? "Manual" : r.tag}</span><br/>${h(r.source)}</td></tr>`
+      `<tr><td>${i + 1}</td><td>${h(r.element)}</td><td>${h(r.current_value)}</td><td class="new">${h(r.new_value)}</td><td>${h(r.location)}</td><td>${h(r.reason)}</td><td><span class="tag ${r.tag === "Inferred" ? "inf" : ""}">${r.manual ? "Manual" : r.tag}</span><br/>${h(r.source)}${r.rule ? `<br/><span class="rule">✓ Rule check: ${h(r.rule.regulation)}</span>` : ""}</td></tr>`
   )
   .join("")}
 </table>
 <h2>Do not change (locked elements)</h2>
-<table class="locked"><tr><th>Element</th><th>Location</th><th>Current value</th></tr>
-${locked.map((l) => `<tr><td>${h(l.element)}</td><td>${h(l.location)}</td><td>${h(l.current_value)}</td></tr>`).join("")}
+<table class="locked"><tr><th>#</th><th>Element</th><th>Location</th><th>Current value</th></tr>
+${locked.map((l, i) => `<tr><td>L${i + 1}</td><td>${h(l.element)}</td><td>${h(l.location)}</td><td>${h(l.current_value)}</td></tr>`).join("")}
 </table>
 <h2>Agency notes</h2><ul>${notes.map((n) => `<li>${h(n)}</li>`).join("")}</ul>
-${image ? `<h2>Reference artwork (current)</h2><img src="${image}"/>` : ""}
+${image ? `<h2>${marked ? "Marked-up artwork (numbers match the change lines; L = do not change)" : "Reference artwork (current)"}</h2><img src="${h(image)}"/>` : ""}
 </body></html>`);
   w.document.close();
 }
