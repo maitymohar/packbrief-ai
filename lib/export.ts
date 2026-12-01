@@ -100,7 +100,7 @@ ${rows
 ${locked.map((l, i) => `<tr><td>L${i + 1}</td><td>${h(l.element)}</td><td>${h(l.location)}</td><td>${h(l.current_value)}</td></tr>`).join("")}
 </table>
 <h2>Agency notes</h2><ul>${notes.map((n) => `<li>${h(n)}</li>`).join("")}</ul>
-${image ? `<h2>${marked ? "Marked-up artwork (numbers match the change lines; L = do not change)" : "Reference artwork (current)"}</h2><img src="${h(image)}"/>` : ""}
+${image ? `<h2>${marked ? "Marked-up artwork (numbers match the change lines; L = do not change; ≈ = approximate location)" : "Reference artwork (current)"}</h2><img src="${h(image)}"/>` : ""}
 </body></html>`);
   w.document.close();
 }

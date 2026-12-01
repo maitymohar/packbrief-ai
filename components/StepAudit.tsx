@@ -6,6 +6,7 @@ import ArtworkViewer, { type Region } from "./ArtworkViewer";
 import { providerLabel } from "@/lib/provider-labels";
 import RuleBadge from "./RuleBadge";
 import LoadingText from "./LoadingText";
+import { pinnedCount } from "@/lib/locate";
 
 const CUSTOM = "__custom__";
 
@@ -60,7 +61,7 @@ export default function StepAudit({
     <div className="mx-auto grid max-w-[1600px] gap-6 lg:grid-cols-5">
       <aside className="lg:col-span-2">
         <div className="lg:sticky lg:top-24">
-          <ArtworkViewer image={image} regions={regions} activeId={hover} title="Artwork" hint="Hover a conflict or impact to see where it is on the pack" />
+          <ArtworkViewer image={image} regions={regions} activeId={hover} title="Artwork" hint={`Hover a conflict or impact to see where it is on the pack${pinnedCount([...audit.conflicts, ...audit.hidden_impacts]) ? ` · ${pinnedCount([...audit.conflicts, ...audit.hidden_impacts])} pinned to recognised text` : ""}`} />
         </div>
       </aside>
 

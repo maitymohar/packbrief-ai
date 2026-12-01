@@ -34,7 +34,7 @@ export function modelFor(p: Provider) {
   return OLLAMA_MODEL;
 }
 
-export function callAIJSON<T>(provider: Provider, opts: { system: string; prompt: string; image?: ImageInput | null }) {
+export function callAIJSON<T>(provider: Provider, opts: { system: string; prompt: string; image?: ImageInput | null; signal?: AbortSignal }) {
   if (provider === "claude") return callClaudeJSON<T>(opts);
   if (provider === "gemini") return callGeminiJSON<T>(opts);
   if (provider === "openai") return callOpenAIJSON<T>(opts);

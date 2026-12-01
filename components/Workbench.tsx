@@ -8,6 +8,7 @@ import ArtworkViewer, { type Region } from "./ArtworkViewer";
 import { providerLabel } from "@/lib/provider-labels";
 import RuleBadge from "./RuleBadge";
 import { briefMarkupItems, renderMarkedArtwork } from "@/lib/markup";
+import { pinnedCount } from "@/lib/locate";
 import { briefToCleanJSON, briefToMarkdown, download, openPrintView, rowsToMarkdownTable } from "@/lib/export";
 
 export default function Workbench({
@@ -27,6 +28,7 @@ export default function Workbench({
   const [toast, setToast] = useState<string | null>(null);
 
   const locked: LockedElement[] = brief.locked_elements;
+  const pinned = pinnedCount([...rows, ...locked]);
 
   const regions: Region[] = useMemo(
     () => [
@@ -90,7 +92,12 @@ export default function Workbench({
       {/* LEFT 40% */}
       <aside className="lg:w-[40%] lg:shrink-0">
         <div className="lg:sticky lg:top-24">
-          <ArtworkViewer image={image} regions={regions} activeId={hover} />
+          <ArtworkViewer
+            image={image}
+            regions={regions}
+            activeId={hover}
+            hint={`Hover a row to locate it on the pack${pinned ? ` · ${pinned} of ${regions.length} pinned to recognised text` : ""}`}
+          />
         </div>
       </aside>
 

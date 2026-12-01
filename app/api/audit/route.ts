@@ -11,9 +11,10 @@ export const runtime = "nodejs";
 export const maxDuration = 300;
 
 export async function POST(req: Request) {
-  const body = await readJSONBody<{ image?: string; email?: string; forceMock?: boolean; provider?: string }>(req);
+  const body = await readJSONBody<{ image?: string; email?: string; forceMock?: boolean; provider?: string; ocrText?: string }>(req);
   if (!body) return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
   const { image, email, forceMock, provider: requested } = body;
+  const ocrText = typeof body.ocrText === "string" ? body.ocrText.slice(0, 20000) : "";
   if (typeof email !== "string" || !email.trim()) return NextResponse.json({ error: "Email text is required." }, { status: 400 });
 
   try {
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
     if (forceMock || !provider) {
       await new Promise((r) => setTimeout(r, Number(process.env.PACKBRIEF_MOCK_DELAY_MS ?? 1200))); // feel like a real call in demos
       return NextResponse.json({
-        ...mergeRulesIntoAudit(MOCK_AUDIT, email),
+        ...mergeRulesIntoAudit(MOCK_AUDIT, email, ocrText),
         mode: "mock",
         warning: forceMock
           ? "Demo mode: showing sample results for the Dancing Fish demo."
@@ -32,9 +33,9 @@ export async function POST(req: Request) {
 
     if (typeof image !== "string" || !image) return NextResponse.json({ error: "An artwork image is required." }, { status: 400 });
 
-    const result = await callAIJSON<unknown>(provider, { system: AUDIT_SYSTEM, prompt: auditPrompt(email), image: { data: image } });
+    const result = await callAIJSON<unknown>(provider, { system: AUDIT_SYSTEM, prompt: auditPrompt(email), image: { data: image }, signal: req.signal });
     return NextResponse.json({
-      ...mergeRulesIntoAudit(normalizeAudit(result), email),
+      ...mergeRulesIntoAudit(normalizeAudit(result), email, ocrText),
       mode: "live",
       provider,
       model: modelFor(provider),

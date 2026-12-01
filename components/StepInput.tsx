@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
-import { Cpu, ImageUp, Loader2, Mail, ShieldCheck, Trash2 } from "lucide-react";
+import { Cpu, ImageUp, Loader2, Mail, ScanText, ShieldCheck, Trash2 } from "lucide-react";
 import { fileToDataUrl } from "@/lib/image";
 import { providerLabel } from "@/lib/provider-labels";
 import LoadingText from "./LoadingText";
@@ -18,6 +18,8 @@ export default function StepInput({
   providers,
   provider,
   onProvider,
+  ocrStatus = "idle",
+  ocrWords = 0,
 }: {
   image: string | null;
   imageName: string;
@@ -29,6 +31,8 @@ export default function StepInput({
   providers: { id: string; model: string }[];
   provider: string;
   onProvider: (p: string) => void;
+  ocrStatus?: "idle" | "running" | "done" | "error";
+  ocrWords?: number;
 }) {
   const [drag, setDrag] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -118,6 +122,14 @@ export default function StepInput({
             />
           </div>
           {reading && <p className="mt-2 text-sm text-slate-500">Preparing image…</p>}
+          {image && !reading && ocrStatus !== "idle" && (
+            <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
+              <ScanText className="h-3.5 w-3.5" />
+              {ocrStatus === "running" && "Reading the text on the artwork…"}
+              {ocrStatus === "done" && `Text recognition: ${ocrWords} words found. Findings will be pinned to their exact place.`}
+              {ocrStatus === "error" && "Text recognition unavailable: locations will come from the AI only."}
+            </p>
+          )}
           {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
         </section>
 

@@ -212,6 +212,14 @@ test.describe("Winning features", () => {
     await expect(page.getByText("ember-oak-bbq-500ml-label.png")).toBeVisible();
   });
 
+  test("reads the artwork's text on upload and pins locations to it", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: /Load Demo Data/ }).click();
+    await expect(page.getByText(/Text recognition: \d+ words found/)).toBeVisible({ timeout: 60_000 });
+    await page.getByRole("button", { name: "Run Artwork Compliance Audit" }).click();
+    await expect(page.getByText(/pinned to recognised text/)).toBeVisible();
+  });
+
   test("exports a marked-up artwork PNG", async ({ page }) => {
     await loadDemoAndAudit(page);
     await answerAndGenerate(page);

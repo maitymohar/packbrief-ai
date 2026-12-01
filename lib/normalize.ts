@@ -102,8 +102,16 @@ export function normalizeBrief(raw: unknown): Omit<BriefResult, "mode" | "provid
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const seen = new Set<string>();
 
+  // Small models sometimes repeat the same row; keep the first of identical rows.
+  const seenRows = new Set<string>();
+  const uniqueRows = objList(r.rows).filter((x) => {
+    const key = [x.element, x.current_value, x.new_value, x.location].map((v) => str(v).trim().toLowerCase()).join("\u0001");
+    if (seenRows.has(key)) return false;
+    seenRows.add(key);
+    return true;
+  });
   const rows: BriefRow[] = assignIds(
-    objList(r.rows).map((x) => ({
+    uniqueRows.map((x) => ({
       id: str(x.id),
       element: str(x.element),
       current_value: str(x.current_value),

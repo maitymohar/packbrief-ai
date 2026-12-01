@@ -8,6 +8,8 @@ export interface MarkupItem {
   label: string; // "1", "2", "L1"
   box: Box2D | null;
   kind: "explicit" | "inferred" | "manual" | "locked";
+  /** The AI's own box, not pinned to recognised text: drawn faint and marked "≈" (approximate). */
+  approx?: boolean;
 }
 
 const COLORS: Record<MarkupItem["kind"], string> = {
@@ -52,41 +54,51 @@ export async function renderMarkedArtwork(image: string, items: MarkupItem[]): P
     const color = COLORS[it.kind];
 
     ctx.save();
-    ctx.lineWidth = Math.max(2, 2.5 * unit);
+    ctx.lineWidth = it.approx ? Math.max(1, 1.2 * unit) : Math.max(2, 2.5 * unit);
     ctx.strokeStyle = color;
-    if (it.kind === "locked") ctx.setLineDash([6 * unit, 4 * unit]);
-    ctx.fillStyle = it.kind === "locked" ? "rgba(220,38,38,0.06)" : "rgba(79,70,229,0.08)";
-    ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = it.approx ? 0.55 : 1;
+    if (it.approx) ctx.setLineDash([2 * unit, 3 * unit]);
+    else if (it.kind === "locked") ctx.setLineDash([6 * unit, 4 * unit]);
+    if (!it.approx) {
+      ctx.fillStyle = it.kind === "locked" ? "rgba(220,38,38,0.06)" : "rgba(79,70,229,0.08)";
+      ctx.fillRect(x, y, w, h);
+    }
     ctx.strokeRect(x, y, w, h);
     ctx.restore();
+    const label = it.approx ? `${it.label}≈` : it.label;
 
     // Label tag at the top-left corner, nudged down if another tag is already there.
     const font = Math.max(12, 13 * unit);
     ctx.font = `bold ${font}px Helvetica, Arial, sans-serif`;
-    const tw = ctx.measureText(it.label).width + font * 0.8;
+    const tw = ctx.measureText(label).width + font * 0.8;
     const th = font * 1.4;
     const tx = Math.min(Math.max(0, x - 2), W - tw);
     let ty = Math.max(0, y - th);
     while (placed.some((p) => Math.abs(p.x - tx) < tw && Math.abs(p.y - ty) < th)) ty += th;
     placed.push({ x: tx, y: ty });
     ctx.fillStyle = color;
+    ctx.globalAlpha = it.approx ? 0.7 : 1;
     ctx.beginPath();
     ctx.roundRect(tx, ty, tw, th, th / 2);
     ctx.fill();
     ctx.fillStyle = "#fff";
     ctx.textBaseline = "middle";
-    ctx.fillText(it.label, tx + font * 0.4, ty + th / 2);
+    ctx.fillText(label, tx + font * 0.4, ty + th / 2);
+    ctx.globalAlpha = 1;
   }
   return canvas.toDataURL("image/png");
 }
 
 /** Items for a brief: change lines numbered 1..n in export order, then locked elements L1..n. */
 export function briefMarkupItems(
-  rows: { box_2d: Box2D | null; tag: string; manual?: boolean }[],
-  locked: { box_2d: Box2D | null }[]
+  rows: { box_2d: Box2D | null; tag: string; manual?: boolean; box_source?: string }[],
+  locked: { box_2d: Box2D | null; box_source?: string }[]
 ): MarkupItem[] {
+  // Only mark boxes as approximate when text recognition pinned some others (so we know it ran).
+  const anyPinned = [...rows, ...locked].some((x) => x.box_source === "ocr");
+  const approx = (x: { box_source?: string }) => anyPinned && x.box_source !== "ocr";
   return [
-    ...rows.map((r, i) => ({ label: `${i + 1}`, box: r.box_2d, kind: (r.manual ? "manual" : r.tag === "Inferred" ? "inferred" : "explicit") as MarkupItem["kind"] })),
-    ...locked.map((l, i) => ({ label: `L${i + 1}`, box: l.box_2d, kind: "locked" as const })),
+    ...rows.map((r, i) => ({ label: `${i + 1}`, box: r.box_2d, approx: approx(r), kind: (r.manual ? "manual" : r.tag === "Inferred" ? "inferred" : "explicit") as MarkupItem["kind"] })),
+    ...locked.map((l, i) => ({ label: `L${i + 1}`, box: l.box_2d, approx: approx(l), kind: "locked" as const })),
   ];
 }

@@ -353,7 +353,8 @@ const servings: Rule = ({ email, artwork }) => {
     artwork.match(/[^|.]*?(?:approx\.?\s*)?(\d+(?:\.\d+)?)\s*servings?\s*of\s*(\d+(?:[.,]\d+)?\s*(?:g|ml))[^|.]*/i) ??
     artwork.match(/[^|.]*?(?:approx\.?\s*)?(\d+(?:\.\d+)?)\s*servings?\s*per\s*(?:pack|bottle|pouch|carton|bag|jar|tub)[^|.]*/i);
   if (!stmt) return null;
-  const current = stmt[0].trim();
+  // Drop anything before the sentence proper, e.g. "32g " left over from a "0.32g" table cell.
+  const current = stmt[0].trim().replace(/^(?:[\d.,]+\s*(?:g|mg|ml|kcal|kj)?\s+)+(?=[a-z])/i, "");
   const oldServings = parseFloat(stmt[1]);
   const servingSize = stmt[2] ? parseQty(stmt[2]) : null;
   const newServing = newServingSize(email);

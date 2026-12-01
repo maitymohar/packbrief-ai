@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, X } from "lucide-react";
 import Header from "@/components/Header";
 import StepInput from "@/components/StepInput";
@@ -8,6 +8,7 @@ import Workbench from "@/components/Workbench";
 import { DEMO_EMAIL } from "@/lib/demo/email";
 import { SAMPLES } from "@/lib/demo/samples";
 import { normBox, urlToDataUrl } from "@/lib/image";
+import { pinAudit, pinLocked, pinRows, type Word } from "@/lib/locate";
 import type { AuditResult, BriefResult, ClarificationAnswers, WorkbenchRow } from "@/lib/types";
 
 const EMPTY_ANSWERS: ClarificationAnswers = { conflicts: {}, missing: {} };
@@ -43,6 +44,27 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [providers, setProviders] = useState<{ id: string; model: string }[]>([]);
   const [provider, setProvider] = useState<string>("");
+  const [ocr, setOcr] = useState<{ status: "idle" | "running" | "done" | "error"; words: Word[] }>({ status: "idle", words: [] });
+  const ocrFor = useRef<string | null>(null);
+
+  // Read the artwork's text as soon as it is uploaded, so findings can be pinned to exact places.
+  useEffect(() => {
+    ocrFor.current = image;
+    if (!image) {
+      setOcr({ status: "idle", words: [] });
+      return;
+    }
+    setOcr({ status: "running", words: [] });
+    postJSON<{ words: Word[] }>("/api/ocr", { image })
+      .then((r) => ocrFor.current === image && setOcr({ status: "done", words: r.words ?? [] }))
+      .catch(() => ocrFor.current === image && setOcr({ status: "error", words: [] }));
+  }, [image]);
+
+  /** Text the rule checks can read in addition to the AI's own reading of the panels. */
+  const ocrText = useMemo(() => ocr.words.map((w) => w.t).join(" "), [ocr.words]);
+  const pinnedAudit = useMemo(() => (audit && ocr.words.length ? pinAudit(audit, ocr.words) : audit), [audit, ocr.words]);
+  const pinnedRows = useMemo(() => pinRows(rows, ocr.words), [rows, ocr.words]);
+  const pinnedBrief = useMemo(() => (brief ? { ...brief, locked_elements: pinLocked(brief.locked_elements, ocr.words) } : brief), [brief, ocr.words]);
 
   useEffect(() => {
     fetch("/api/provider")
@@ -98,7 +120,7 @@ export default function Home() {
     setLoading("audit");
     setError(null);
     try {
-      const res = await postJSON<AuditResult>("/api/audit", { image, email, provider });
+      const res = await postJSON<AuditResult>("/api/audit", { image, email, provider, ocrText });
       setAudit({
         ...res,
         conflicts: (res.conflicts ?? []).map((c) => ({ ...c, box_2d: normBox(c.box_2d), options: c.options ?? [], sources: c.sources ?? [] })),
@@ -122,7 +144,7 @@ export default function Home() {
     setLoading("brief");
     setError(null);
     try {
-      const res = await postJSON<BriefResult>("/api/brief", { image, email, answers: resolveAnswers(answers), audit, provider });
+      const res = await postJSON<BriefResult>("/api/brief", { image, email, answers: resolveAnswers(answers), audit, provider, ocrText });
       const clean: BriefResult = {
         ...res,
         rows: (res.rows ?? []).map((r) => ({ ...r, box_2d: normBox(r.box_2d), tag: r.tag === "Inferred" ? "Inferred" : "Explicit" })),
@@ -173,11 +195,13 @@ export default function Home() {
             provider={provider}
             onProvider={setProvider}
             loading={loading === "audit"}
+            ocrStatus={ocr.status}
+            ocrWords={ocr.words.length}
           />
         )}
-        {step === 2 && audit && (
+        {step === 2 && pinnedAudit && (
           <StepAudit
-            audit={audit}
+            audit={pinnedAudit}
             image={image}
             answers={answers}
             setAnswers={setAnswers}
@@ -186,7 +210,7 @@ export default function Home() {
             loading={loading === "brief"}
           />
         )}
-        {step === 3 && brief && <Workbench brief={brief} rows={rows} setRows={setRows} image={image} />}
+        {step === 3 && pinnedBrief && <Workbench brief={pinnedBrief} rows={pinnedRows} setRows={setRows} image={image} />}
       </main>
     </div>
   );

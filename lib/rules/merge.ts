@@ -9,8 +9,12 @@ import { artworkText, runRules, type RuleFinding } from "./index";
 const textOf = (x: { title?: string; label?: string; description?: string; affected_elements?: string[] }) =>
   [x.title, x.label, x.description, ...(x.affected_elements ?? [])].filter(Boolean).join(" ");
 
-export function mergeRulesIntoAudit<T extends AuditResult>(audit: T, email: string): T {
-  const findings = runRules({ email, artwork: artworkText(audit.panels_read ?? []) });
+/** The AI's reading of the panels, plus (if available) the text recognition found. */
+const fullText = (panels: { panel: string; verbatim_text: string }[], ocrText = "") =>
+  [artworkText(panels), ocrText.trim() && `Recognised text: ${ocrText.trim()}`].filter(Boolean).join(" | ");
+
+export function mergeRulesIntoAudit<T extends AuditResult>(audit: T, email: string, ocrText = ""): T {
+  const findings = runRules({ email, artwork: fullText(audit.panels_read ?? [], ocrText) });
   const conflicts: Conflict[] = audit.conflicts.map((c) => ({ ...c }));
   const impacts: HiddenImpact[] = audit.hidden_impacts.map((h) => ({ ...h }));
   const missing: MissingInfo[] = audit.missing_info.map((m) => ({ ...m }));
@@ -82,8 +86,8 @@ function conflictOptions(f: RuleFinding): string[] {
  * Picks the pack size the brief settled on (from its own net-weight rows) and makes sure
  * a servings row exists with the rule's computed text.
  */
-export function applyRulesToBrief(brief: BriefResult, email: string, panels: { panel: string; verbatim_text: string }[]): BriefResult {
-  const f = runRules({ email, artwork: artworkText(panels) }).find((x) => x.rule_id === "SERVINGS_MATHS");
+export function applyRulesToBrief(brief: BriefResult, email: string, panels: { panel: string; verbatim_text: string }[], ocrText = ""): BriefResult {
+  const f = runRules({ email, artwork: fullText(panels, ocrText) }).find((x) => x.rule_id === "SERVINGS_MATHS");
   if (!f?.servings) return brief;
   const { current, options } = f.servings;
   // Prefer the brief's own net-quantity rows; fall back to any new value.

@@ -29,6 +29,11 @@ describe("normalizeBrief", () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.every((id) => id.length > 0)).toBe(true);
   });
+  it("drops exact duplicate rows but keeps the same change in two places", () => {
+    const row = (location: string) => ({ element: "Net weight", current_value: "500g ℮", new_value: "450g ℮", location });
+    const b = normalizeBrief({ rows: [row("Front"), row("Back"), row("Front"), row("Front")] });
+    expect(b.rows.map((x) => x.location)).toEqual(["Front", "Back"]);
+  });
   it("survives a completely wrong shape", () => {
     expect(normalizeBrief("nope")).toEqual({ title: "Artwork Revision Brief", rows: [], locked_elements: [], agency_notes: [] });
     expect(normalizeBrief({ rows: "x", agency_notes: [1, null, "Ship by Friday"] }).agency_notes).toEqual(["1", "Ship by Friday"]);

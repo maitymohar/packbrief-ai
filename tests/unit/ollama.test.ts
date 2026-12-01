@@ -40,7 +40,15 @@ describe("callOllamaJSON", () => {
     expect(sent.model).toBe("qwen2.5vl:7b");
     expect(sent.format).toBe("json");
     expect(sent.options.num_ctx).toBe(32768);
+    expect(sent.options.num_predict).toBe(6144);
     expect(sent.messages[1].images).toEqual(["QUJD"]); // data: prefix stripped
+  });
+
+  it("stops reading once the JSON object is complete (ignores trailing padding)", async () => {
+    const pad = Array.from({ length: 50 }, () => ({ message: { content: "\n   " } }));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(ndjsonResponse([{ message: { content: '{"a":"x}y",' } }, { message: { content: '"b":{"c":1}}' } }, ...pad, { done: true, done_reason: "length" }])));
+    const { callOllamaJSON } = await import("@/lib/ollama");
+    await expect(callOllamaJSON({ system: "s", prompt: "p" })).resolves.toEqual({ a: "x}y", b: { c: 1 } });
   });
 
   it("explains when Ollama isn't running", async () => {
@@ -58,6 +66,6 @@ describe("callOllamaJSON", () => {
   it("explains a reply cut off by the context window", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(ndjsonResponse([{ message: { content: '{"a":' } }, { done: true, done_reason: "length" }])));
     const { callOllamaJSON } = await import("@/lib/ollama");
-    await expect(callOllamaJSON({ system: "s", prompt: "p" })).rejects.toThrow(/OLLAMA_NUM_CTX/);
+    await expect(callOllamaJSON({ system: "s", prompt: "p" })).rejects.toThrow(/OLLAMA_NUM_PREDICT/);
   });
 });

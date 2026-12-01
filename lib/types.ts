@@ -27,6 +27,7 @@ export interface Conflict {
   allow_custom: boolean;
   box_2d?: Box2D | null;
   rule?: RuleCheck;
+  box_source?: "ocr" | "model";
 }
 
 export interface HiddenImpact {
@@ -37,6 +38,7 @@ export interface HiddenImpact {
   severity: "high" | "medium" | "low";
   box_2d?: Box2D | null;
   rule?: RuleCheck;
+  box_source?: "ocr" | "model";
 }
 
 export interface MissingField {
@@ -90,6 +92,8 @@ export interface BriefRow {
   source: string;
   box_2d: Box2D | null;
   rule?: RuleCheck;
+  /** "ocr": pinned to recognised text on the artwork; "model": the AI's own box */
+  box_source?: "ocr" | "model";
 }
 
 export interface LockedElement {
@@ -98,6 +102,7 @@ export interface LockedElement {
   location: string;
   current_value: string;
   box_2d: Box2D | null;
+  box_source?: "ocr" | "model";
 }
 
 export interface BriefResult {

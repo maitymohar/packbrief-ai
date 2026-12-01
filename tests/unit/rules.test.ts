@@ -66,6 +66,11 @@ describe("rules engine edge cases", () => {
     const artwork = "INGREDIENTS Oats, Honey | Not suitable for infants under 12 months";
     expect(runRules({ email: "New strapline: loved by toddlers", artwork }).map((f) => f.rule_id)).not.toContain("HONEY_INFANTS");
   });
+  it("does not drag a nutrition value into the servings sentence", () => {
+    const f = runRules({ email: "Bottle size is changing from 500ml to 470ml.", artwork: "Salt | 2.1g | 0.32g Approx. 38 servings per bottle | 500ml e" }).find((x) => x.rule_id === "SERVINGS_MATHS")!;
+    expect(f.servings!.current).toBe("Approx. 38 servings per bottle");
+    expect(f.servings!.options[0].text).toBe("Approx. 36 servings per bottle");
+  });
   it("handles empty input", () => {
     expect(runRules({ email: "", artwork: "" })).toEqual([]);
   });

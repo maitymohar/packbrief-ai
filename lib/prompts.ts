@@ -56,6 +56,31 @@ Use empty arrays when there is nothing to report.`;
 export const BRIEF_SYSTEM = `You are PackBrief AI, writing the final Artwork Revision Brief that a design agency will execute line by line. Every row must be unambiguous: exact current text, exact new text, exact location.
 ${SHARED_RULES}`;
 
+/**
+ * The audit, trimmed to what the brief needs: findings and the decisions behind them.
+ * Panel text, boxes and UI fields are left out (the model has the image), so the findings
+ * are never cut off by the length limit.
+ */
+export function compactAudit(audit: unknown): string {
+  if (!audit || typeof audit !== "object") return "(not provided)";
+  const a = audit as Record<string, unknown>;
+  const list = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[]) : []);
+  const pick = (x: Record<string, unknown>, keys: string[]) => {
+    const o: Record<string, unknown> = {};
+    for (const k of keys) if (x[k] !== undefined && x[k] !== null && x[k] !== "") o[k] = x[k];
+    const rule = x.rule as { id?: string; regulation?: string } | undefined;
+    if (rule?.regulation) o.rule_check = rule.regulation;
+    return o;
+  };
+  const compact = {
+    summary: a.summary,
+    conflicts: list(a.conflicts).map((c) => pick(c, ["id", "title", "description", "options"])),
+    hidden_impacts: list(a.hidden_impacts).map((h) => pick(h, ["id", "title", "description", "affected_elements", "severity"])),
+    missing_info: list(a.missing_info).map((m) => pick(m, ["id", "label", "description"])),
+  };
+  return JSON.stringify(compact, null, 1).slice(0, 14000);
+}
+
 export function briefPrompt(email: string, answers: ClarificationAnswers, audit?: unknown) {
   return `PRODUCT TEAM EMAIL:
 """
@@ -63,7 +88,7 @@ ${email}
 """
 
 PRE-BRIEF AUDIT (from step 1, for reference):
-${audit ? JSON.stringify(audit).slice(0, 12000) : "(not provided)"}
+${compactAudit(audit)}
 
 USER'S CLARIFICATION ANSWERS (these are authoritative and override the email where they differ):
 ${JSON.stringify(answers, null, 2)}

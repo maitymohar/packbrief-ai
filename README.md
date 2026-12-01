@@ -51,7 +51,7 @@ Add one or more keys to `.env.local` and restart. Then upload any PNG/JPG/WEBP a
 | Claude | `ANTHROPIC_API_KEY` ([console](https://console.anthropic.com/settings/keys)) | `claude-opus-5-5` (`CLAUDE_MODEL`) | Streaming, adaptive thinking at `high` effort, server-side refusal fallback enabled (`fallbacks: "default"`) |
 | Gemini | `GEMINI_API_KEY` ([AI Studio](https://aistudio.google.com/apikey)) | `gemini-3.1-pro-preview` (`GEMINI_MODEL`) | `responseMimeType: application/json` |
 | OpenAI | `OPENAI_API_KEY` ([platform](https://platform.openai.com/api-keys)) | `gpt-5.5` (`OPENAI_MODEL`) | Chat Completions, `response_format: json_object`, image `detail: high` |
-| Local (Ollama) | none: set `OLLAMA_MODEL` | e.g. `qwen2.5vl:7b` (`OLLAMA_MODEL`) | Free, runs on your machine. Native `/api/chat`, `format: json`, `OLLAMA_NUM_CTX` (default 32768). Less accurate and slower than the hosted models |
+| Local (Ollama) | none: set `OLLAMA_MODEL` | e.g. `qwen2.5vl:7b` (`OLLAMA_MODEL`) | Free, runs on your machine. Native `/api/chat`, `format: json`, `OLLAMA_NUM_CTX` (default 32768), reply capped by `OLLAMA_NUM_PREDICT` (default 6144). Less accurate and slower than the hosted models |
 
 With more than one key set, an **AI model** dropdown appears under the inputs in Step 1. `AI_PROVIDER=claude|gemini|openai|ollama` sets the default, which is Claude. All providers use the same prompts (`lib/prompts.ts`) and JSON schema.
 
@@ -75,6 +75,12 @@ The AI reads the artwork and the email. Then `lib/rules` re-checks the regulator
 
 An AI finding a rule agrees with is marked **Confirmed by rule check**; one only the rule found is added as **Found by rule check**. Each shows its citation. In the brief, the servings row is recalculated by code. Rules are simplified checks for testing, not legal advice.
 
+### Exact locations (text recognition)
+
+As soon as an artwork is uploaded, `POST /api/ocr` reads its text locally with Tesseract (`tesseract.js`, no API key; the English model is downloaded once to `.cache/tesseract`). Each brief row, locked element and audit finding is then matched to the recognised words by its current text (or the text it quotes), so its highlight box sits exactly on that text. Two rows with the same text (e.g. Front and Back net weight) get different places. Items that can't be found keep the AI's box. The viewer shows how many locations were pinned, and the marked-up export uses the pinned boxes. The recognised text is also passed to the rule checks, so they still work if the model skipped some text.
+
+Limits: light text on dark or coloured backgrounds is sometimes not recognised; those items keep the AI's box.
+
 ### Accuracy score
 
 Each product has an answer key (`public/demo/expected.json`, `public/samples/*/expected.json`). `npm run eval` sends every product to a real model (one call each) and writes `eval/results.md`: AI only vs AI + rule checks. `EVAL_PROVIDER=ollama npm run eval` picks the provider.
@@ -85,6 +91,7 @@ Each product has an answer key (`public/demo/expected.json`, `public/samples/*/e
 |---|---|
 | 1. Upload & Email | Drag-and-drop artwork (downscaled client-side to ≤2400px) + email textarea |
 | 2. Audit & Clarify | `POST /api/audit` → Claude or Gemini reads every panel verbatim and returns **Conflicts** (amber), **Hidden Downstream Impacts** (blue) and **Missing Information** (red) |
+| 1b. Text recognition | `POST /api/ocr` finds every word and its position (see above) |
 | 2b. Rule checks | `lib/rules` runs on the email + the text the AI read; results merged into the audit (see above) |
 | 3. Review & Export | `POST /api/brief` with image, email and your answers → split-screen workbench: sticky artwork viewer (40%) with SVG `box_2d` highlight on row hover, brief table (60%) with Accept / Edit / Reject, + Add Manual Change, Locked "Do Not Change" elements, and an export bar (filter Accepted/All, Copy Markdown table, download .md / .json, **marked-up artwork PNG** with numbered boxes, printable agency brief) |
 

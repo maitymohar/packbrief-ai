@@ -11,6 +11,8 @@ export const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "";
 export const OLLAMA_URL = (process.env.OLLAMA_URL || "http://localhost:11434").replace(/\/+$/, "");
 // 32k fits a 2400px artwork (~7k image tokens on Qwen2.5-VL) plus prompts, audit JSON and the reply.
 const NUM_CTX = Number(process.env.OLLAMA_NUM_CTX) || 32768;
+// Cap the reply: small models sometimes loop until the context is full, which can take many minutes.
+const NUM_PREDICT = Number(process.env.OLLAMA_NUM_PREDICT) || 6144;
 
 export function hasOllama() {
   return Boolean(process.env.OLLAMA_MODEL);
@@ -22,6 +24,35 @@ function rawBase64(img: ImageInput) {
   return m ? m[1] : img.data;
 }
 
+/** Tracks brace depth across streamed pieces (ignoring braces inside strings). */
+export class JsonEnd {
+  private depth = 0;
+  private started = false;
+  private inString = false;
+  private escaped = false;
+  /** Index in `piece` where the top-level object closes, or -1. */
+  feed(piece: string): number {
+    for (let i = 0; i < piece.length; i++) {
+      const c = piece[i];
+      if (this.inString) {
+        if (this.escaped) this.escaped = false;
+        else if (c === "\\") this.escaped = true;
+        else if (c === '"') this.inString = false;
+        continue;
+      }
+      if (c === '"') this.inString = true;
+      else if (c === "{") {
+        this.depth++;
+        this.started = true;
+      } else if (c === "}" && this.started) {
+        this.depth--;
+        if (this.depth === 0) return i;
+      }
+    }
+    return -1;
+  }
+}
+
 export function ollamaErrorMessage(status: number, body: string): string {
   if (status === 404 || /not found/i.test(body)) {
     return `Local model "${OLLAMA_MODEL}" is not installed. Run: ollama pull ${OLLAMA_MODEL}`;
@@ -29,7 +60,7 @@ export function ollamaErrorMessage(status: number, body: string): string {
   return `Ollama error ${status}: ${body.slice(0, 500)}`;
 }
 
-export async function callOllamaJSON<T>(opts: { system: string; prompt: string; image?: ImageInput | null }): Promise<T> {
+export async function callOllamaJSON<T>(opts: { system: string; prompt: string; image?: ImageInput | null; signal?: AbortSignal }): Promise<T> {
   if (!OLLAMA_MODEL) throw new Error("OLLAMA_MODEL is not set");
 
   let res: Response;
@@ -37,6 +68,7 @@ export async function callOllamaJSON<T>(opts: { system: string; prompt: string; 
     res = await fetch(`${OLLAMA_URL}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: opts.signal,
       body: JSON.stringify({
         model: OLLAMA_MODEL,
         stream: true,
@@ -49,10 +81,12 @@ export async function callOllamaJSON<T>(opts: { system: string; prompt: string; 
             ...(opts.image?.data ? { images: [rawBase64(opts.image)] } : {}),
           },
         ],
-        options: { num_ctx: NUM_CTX, temperature: 0.1 },
+        // A mild repeat penalty stops small models looping over the same JSON rows.
+        options: { num_ctx: NUM_CTX, num_predict: NUM_PREDICT, temperature: 0.1, repeat_penalty: 1.1 },
       }),
     });
-  } catch {
+  } catch (e) {
+    if ((e as Error).name === "AbortError") throw new Error("Request cancelled.");
     throw new Error(`Can't reach Ollama at ${OLLAMA_URL}. Start the Ollama app (or run "ollama serve") and try again.`);
   }
 
@@ -62,16 +96,22 @@ export async function callOllamaJSON<T>(opts: { system: string; prompt: string; 
   // Newline-delimited JSON: one {message:{content}} chunk per line, last one has done:true.
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
+  const json = new JsonEnd();
   let buf = "";
   let text = "";
   let doneReason = "";
+  let complete = false;
   const handle = (line: string) => {
-    if (!line.trim()) return;
+    if (!line.trim() || complete) return;
     const chunk = JSON.parse(line);
     if (chunk.error) throw new Error(ollamaErrorMessage(500, String(chunk.error)));
-    text += chunk.message?.content ?? "";
+    const piece: string = chunk.message?.content ?? "";
+    const end = json.feed(piece);
+    text += end >= 0 ? piece.slice(0, end + 1) : piece;
+    if (end >= 0) complete = true; // the object is closed: anything after is padding
     if (chunk.done) doneReason = chunk.done_reason ?? "";
   };
+  opts.signal?.addEventListener("abort", () => reader.cancel().catch(() => {}));
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
@@ -81,11 +121,18 @@ export async function callOllamaJSON<T>(opts: { system: string; prompt: string; 
       handle(buf.slice(0, nl));
       buf = buf.slice(nl + 1);
     }
+    if (complete) {
+      // Small models in JSON mode often keep emitting whitespace after the object; stop them.
+      await reader.cancel().catch(() => {});
+      break;
+    }
   }
-  handle(buf);
+  if (!complete) handle(buf);
 
-  if (doneReason === "length") {
-    throw new Error(`The local model ran out of room (context ${NUM_CTX} tokens). Raise OLLAMA_NUM_CTX in .env or use a smaller image.`);
+  if (!complete && doneReason === "length") {
+    throw new Error(
+      `The local model's reply was cut off (limit ${NUM_PREDICT} tokens, context ${NUM_CTX}). It may have started repeating itself: try again, or raise OLLAMA_NUM_PREDICT / OLLAMA_NUM_CTX in .env.`
+    );
   }
   if (!text) throw new Error("The local model returned an empty response");
   return parseJSONLoose<T>(text);
