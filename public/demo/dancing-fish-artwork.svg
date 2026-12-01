@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000">
+  <rect width="100%" height="100%" fill="#fff"/>
+  <rect x="0" y="0" width="250" height="1000" fill="#FFFBF3" stroke="#94A3B8" stroke-width="2" stroke-dasharray="10 6"/>
+    <text x="125" y="22" font-size="12" fill="#94A3B8" text-anchor="middle" font-family="monospace" letter-spacing="2">LEFT SIDE PANEL</text>
+<rect x="250" y="0" width="600" height="1000" fill="#FFF6E5" stroke="#94A3B8" stroke-width="2" stroke-dasharray="10 6"/>
+    <text x="550" y="22" font-size="12" fill="#94A3B8" text-anchor="middle" font-family="monospace" letter-spacing="2">FRONT PANEL</text>
+<rect x="850" y="0" width="250" height="1000" fill="#FFFBF3" stroke="#94A3B8" stroke-width="2" stroke-dasharray="10 6"/>
+    <text x="975" y="22" font-size="12" fill="#94A3B8" text-anchor="middle" font-family="monospace" letter-spacing="2">RIGHT SIDE PANEL</text>
+<rect x="1100" y="0" width="700" height="1000" fill="#FFFBF3" stroke="#94A3B8" stroke-width="2" stroke-dasharray="10 6"/>
+    <text x="1450" y="22" font-size="12" fill="#94A3B8" text-anchor="middle" font-family="monospace" letter-spacing="2">BACK PANEL</text>
+  
+  <rect x="330" y="50" width="440" height="140" rx="70" fill="#0F766E"/>
+  <g transform="translate(415,122) scale(1.05)">
+    <path d="M-40,0 C-20,-28 25,-28 40,0 C25,28 -20,28 -40,0 Z" fill="#F59E0B"/>
+    <path d="M-38,0 L-62,-20 L-56,0 L-62,20 Z" fill="#F59E0B"/>
+    <circle cx="22" cy="-5" r="4" fill="#fff"/>
+    <path d="M0,-18 C6,-6 6,6 0,18" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>
+  </g>
+  <text x="495" y="118" font-size="44" font-weight="800" fill="#fff" text-anchor="start" font-family="Georgia, serif">Dancing Fish</text>
+  <text x="498" y="154" font-size="16" font-weight="600" fill="#CCFBF1" text-anchor="start" font-family="Helvetica, Arial, sans-serif">GRANOLA CO. · EST. 2011</text>
+
+  <text x="550" y="277" font-size="54" font-weight="900" fill="#134E4A" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">HONEY ALMOND</text>
+<text x="550" y="343" font-size="54" font-weight="900" fill="#134E4A" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">CRUNCH GRANOLA</text>
+
+  <g>
+    <ellipse cx="490" cy="570" rx="180" ry="110" fill="#fff" stroke="#0F766E" stroke-width="6"/>
+    <path d="M310,570 Q490,760 670,570 Z" fill="#0F766E"/>
+    <ellipse cx="510.0" cy="550.0" rx="10" ry="7" fill="#B45309"/><ellipse cx="440.6" cy="570.4" rx="13" ry="9" fill="#D97706"/><ellipse cx="499.9" cy="498.9" rx="16" ry="11" fill="#FCD34D"/><ellipse cx="502.8" cy="557.5" rx="19" ry="7" fill="#B45309"/><ellipse cx="423.0" cy="544.7" rx="10" ry="9" fill="#D97706"/><ellipse cx="587.0" cy="522.2" rx="13" ry="11" fill="#FCD34D"/><ellipse cx="484.3" cy="559.6" rx="16" ry="7" fill="#B45309"/><ellipse cx="458.1" cy="522.5" rx="19" ry="9" fill="#D97706"/><ellipse cx="599.0" cy="567.9" rx="10" ry="11" fill="#FCD34D"/><ellipse cx="468.8" cy="554.0" rx="13" ry="7" fill="#B45309"/><ellipse cx="519.6" cy="521.5" rx="16" ry="9" fill="#D97706"/><ellipse cx="525.2" cy="600.2" rx="19" ry="11" fill="#FCD34D"/><ellipse cx="469.2" cy="544.6" rx="10" ry="7" fill="#B45309"/><ellipse cx="559.3" cy="543.1" rx="13" ry="9" fill="#D97706"/><ellipse cx="422.3" cy="593.5" rx="16" ry="11" fill="#FCD34D"/><ellipse cx="486.7" cy="538.8" rx="19" ry="7" fill="#B45309"/><ellipse cx="545.2" cy="570.8" rx="10" ry="9" fill="#D97706"/><ellipse cx="371.1" cy="552.3" rx="13" ry="11" fill="#FCD34D"/><ellipse cx="508.4" cy="541.7" rx="16" ry="7" fill="#B45309"/><ellipse cx="486.8" cy="582.8" rx="19" ry="9" fill="#D97706"/><ellipse cx="412.9" cy="508.6" rx="10" ry="11" fill="#FCD34D"/><ellipse cx="516.8" cy="551.6" rx="13" ry="7" fill="#B45309"/><ellipse cx="429.4" cy="569.1" rx="16" ry="9" fill="#D97706"/><ellipse cx="516.2" cy="496.8" rx="19" ry="11" fill="#FCD34D"/><ellipse cx="504.0" cy="560.9" rx="10" ry="7" fill="#B45309"/><ellipse cx="418.5" cy="539.9" rx="13" ry="9" fill="#D97706"/><ellipse cx="600.6" cy="526.8" rx="16" ry="11" fill="#FCD34D"/><ellipse cx="478.9" cy="562.1" rx="19" ry="7" fill="#B45309"/><ellipse cx="464.0" cy="517.9" rx="10" ry="9" fill="#D97706"/><ellipse cx="599.1" cy="575.6" rx="13" ry="11" fill="#FCD34D"/><ellipse cx="461.0" cy="553.5" rx="16" ry="7" fill="#B45309"/><ellipse cx="531.4" cy="520.8" rx="19" ry="9" fill="#D97706"/><ellipse cx="511.5" cy="605.0" rx="10" ry="11" fill="#FCD34D"/><ellipse cx="465.4" cy="541.5" rx="13" ry="7" fill="#B45309"/>
+    <path d="M550,460 q30,-50 70,-40" stroke="#F59E0B" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <text x="490" y="692" font-size="14" fill="#6B7280" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">Serving suggestion</text>
+  </g>
+
+  <circle cx="755" cy="475" r="72" fill="#EA580C"/>
+  <circle cx="755" cy="475" r="62" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="755" y="468" font-size="24" font-weight="900" fill="#fff" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">HIGH IN</text>
+<text x="755" y="496" font-size="24" font-weight="900" fill="#fff" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">FIBRE</text>
+
+  <rect x="290" y="725" width="300" height="60" rx="30" fill="#F59E0B"/>
+  <text x="440" y="765" font-size="26" font-weight="800" fill="#134E4A" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">WITH 10% ALMONDS</text>
+
+  <text x="294" y="838" font-size="22" font-weight="400" fill="#134E4A" text-anchor="start" font-family="Georgia, serif">Baked slow, in small batches</text>
+
+  <text x="824" y="935" font-size="50" font-weight="800" fill="#134E4A" text-anchor="end" font-family="Helvetica, Arial, sans-serif">500g ℮</text>
+
+  
+  <text x="1130" y="72" font-size="18" font-weight="800" fill="#134E4A" text-anchor="start" font-family="Helvetica, Arial, sans-serif">INGREDIENTS</text>
+  <text x="1130" y="102" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Wholegrain OATS (55%), Honey (12%), ALMONDS (10%), Sunflower Oil,</text>
+<text x="1130" y="128" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Desiccated Coconut, Brown Rice Flour, Sea Salt, Natural Vanilla</text>
+<text x="1130" y="154" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Flavouring, Antioxidant: Rosemary Extract.</text>
+<text x="1130" y="180" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">For allergens, including cereals containing gluten, see ingredients in BOLD.</text>
+
+  <rect x="1130" y="215" width="640" height="80" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="1144" y="247" font-size="16" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">ALLERGY ADVICE: Contains OATS (gluten) and ALMONDS (tree nuts).</text>
+<text x="1144" y="273" font-size="16" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">May also contain PEANUTS and SESAME due to the manufacturing process.</text>
+
+  
+  <rect x="1130" y="315" width="390" height="370" fill="#fff" stroke="#1F2937" stroke-width="2"/>
+  <rect x="1130" y="315" width="390" height="44" fill="#1F2937"/>
+  <text x="1142" y="344" font-size="18" font-weight="800" fill="#fff" text-anchor="start" font-family="Helvetica, Arial, sans-serif">NUTRITION INFORMATION</text>
+  <text x="1142" y="387" font-size="14" font-weight="700" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Typical values</text>
+  <text x="1375" y="387" font-size="14" font-weight="700" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">per 100g</text>
+  <text x="1510" y="387" font-size="14" font-weight="700" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">per 45g serving</text>
+  <line x1="1130" y1="399" x2="1520" y2="399" stroke="#1F2937" stroke-width="1.5"/>
+  
+    <text x="1142" y="431" font-size="15" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Energy</text>
+    <text x="1375" y="431" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">1950kJ / 466kcal</text>
+    <text x="1510" y="431" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">878kJ / 210kcal</text>
+    <line x1="1130" y1="441" x2="1520" y2="441" stroke="#D1D5DB"/>
+    <text x="1142" y="463" font-size="15" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Fat</text>
+    <text x="1375" y="463" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">18.0g</text>
+    <text x="1510" y="463" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">8.1g</text>
+    <line x1="1130" y1="473" x2="1520" y2="473" stroke="#D1D5DB"/>
+    <text x="1156" y="495" font-size="15" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">of which saturates</text>
+    <text x="1375" y="495" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">4.2g</text>
+    <text x="1510" y="495" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">1.9g</text>
+    <line x1="1130" y1="505" x2="1520" y2="505" stroke="#D1D5DB"/>
+    <text x="1142" y="527" font-size="15" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Carbohydrate</text>
+    <text x="1375" y="527" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">62.0g</text>
+    <text x="1510" y="527" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">27.9g</text>
+    <line x1="1130" y1="537" x2="1520" y2="537" stroke="#D1D5DB"/>
+    <text x="1156" y="559" font-size="15" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">of which sugars</text>
+    <text x="1375" y="559" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">18.5g</text>
+    <text x="1510" y="559" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">8.3g</text>
+    <line x1="1130" y1="569" x2="1520" y2="569" stroke="#D1D5DB"/>
+    <text x="1142" y="591" font-size="15" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Fibre</text>
+    <text x="1375" y="591" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">7.5g</text>
+    <text x="1510" y="591" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">3.4g</text>
+    <line x1="1130" y1="601" x2="1520" y2="601" stroke="#D1D5DB"/>
+    <text x="1142" y="623" font-size="15" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Protein</text>
+    <text x="1375" y="623" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">10.5g</text>
+    <text x="1510" y="623" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">4.7g</text>
+    <line x1="1130" y1="633" x2="1520" y2="633" stroke="#D1D5DB"/>
+    <text x="1142" y="655" font-size="15" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Salt</text>
+    <text x="1375" y="655" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">0.20g</text>
+    <text x="1510" y="655" font-size="15" font-weight="400" fill="#1F2937" text-anchor="end" font-family="Helvetica, Arial, sans-serif">0.09g</text>
+    <line x1="1130" y1="665" x2="1520" y2="665" stroke="#D1D5DB"/>
+  <text x="1142" y="675" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Reference intake of an average adult (8400kJ / 2000kcal)</text>
+
+  <text x="1132" y="717" font-size="16" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">This pack contains approx. 11 servings of 45g</text>
+
+  <text x="1540" y="335" font-size="15" font-weight="800" fill="#134E4A" text-anchor="start" font-family="Helvetica, Arial, sans-serif">STORAGE</text>
+  <text x="1540" y="359" font-size="15" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Store in a cool, dry place.</text>
+<text x="1540" y="380" font-size="15" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Once opened, keep in an</text>
+<text x="1540" y="401" font-size="15" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">airtight container.</text>
+
+  <rect x="1540" y="435" width="230" height="55" fill="none" stroke="#6B7280" stroke-dasharray="5 4"/>
+  <text x="1550" y="468" font-size="15" font-weight="400" fill="#6B7280" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Best before: see top of pack</text>
+
+  <text x="1540" y="525" font-size="15" font-weight="800" fill="#134E4A" text-anchor="start" font-family="Helvetica, Arial, sans-serif">RECYCLING</text>
+  <g transform="translate(1546,545)">
+    <path d="M24,0 L34,16 L28,16 L28,30 L20,30 L20,16 L14,16 Z" fill="#0F766E"/>
+    <rect x="0" y="34" width="48" height="6" fill="#0F766E"/>
+  </g>
+  <text x="1604" y="567" font-size="15" font-weight="700" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">BOX</text>
+<text x="1604" y="587" font-size="15" font-weight="700" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Recycle</text>
+  <g transform="translate(1546,615)">
+    <path d="M24,0 L34,16 L28,16 L28,30 L20,30 L20,16 L14,16 Z" fill="#6B7280"/>
+    <rect x="0" y="34" width="48" height="6" fill="#6B7280"/>
+  </g>
+  <text x="1604" y="635" font-size="14" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">BAG</text>
+<text x="1604" y="653" font-size="14" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Recycle with bags</text>
+<text x="1604" y="671" font-size="14" font-weight="600" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">at large supermarkets</text>
+
+  <text x="1132" y="779" font-size="26" font-weight="800" fill="#134E4A" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Net weight: 500g ℮</text>
+
+  <text x="1130" y="837" font-size="15" font-weight="700" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Made in the UK by:</text>
+  <text x="1130" y="861" font-size="15" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Dancing Fish Foods Ltd,</text>
+<text x="1130" y="885" font-size="15" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">12 Harbour Lane, Bristol BS1 4XY, UK.</text>
+<text x="1130" y="909" font-size="15" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Careline: 0800 123 4567</text>
+<text x="1130" y="933" font-size="15" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">www.dancingfishfoods.co.uk</text>
+
+  <rect x="1540" y="745" width="230" height="200" fill="#fff" stroke="#E5E7EB"/>
+  <rect x="1562.0" y="763" width="5.4" height="130" fill="#000"/><rect x="1571.6" y="763" width="3.6" height="130" fill="#000"/><rect x="1579.4" y="763" width="1.8" height="130" fill="#000"/><rect x="1589.0" y="763" width="3.6" height="130" fill="#000"/><rect x="1596.8" y="763" width="1.8" height="130" fill="#000"/><rect x="1604.6" y="763" width="5.4" height="130" fill="#000"/><rect x="1614.2" y="763" width="1.8" height="130" fill="#000"/><rect x="1622.0" y="763" width="1.8" height="130" fill="#000"/><rect x="1631.6" y="763" width="3.6" height="130" fill="#000"/><rect x="1641.2" y="763" width="1.8" height="130" fill="#000"/><rect x="1647.2" y="763" width="5.4" height="130" fill="#000"/><rect x="1656.8" y="763" width="1.8" height="130" fill="#000"/><rect x="1664.6" y="763" width="1.8" height="130" fill="#000"/><rect x="1672.4" y="763" width="5.4" height="130" fill="#000"/><rect x="1682.0" y="763" width="1.8" height="130" fill="#000"/><rect x="1691.6" y="763" width="3.6" height="130" fill="#000"/><rect x="1699.4" y="763" width="5.4" height="130" fill="#000"/><rect x="1709.0" y="763" width="3.6" height="130" fill="#000"/><rect x="1716.8" y="763" width="1.8" height="130" fill="#000"/><rect x="1724.6" y="763" width="5.4" height="130" fill="#000"/><rect x="1734.2" y="763" width="3.6" height="130" fill="#000"/><rect x="1742.0" y="763" width="1.8" height="130" fill="#000"/>
+  <text x="1655" y="923" font-size="20" font-weight="600" fill="#1F2937" text-anchor="middle" font-family="monospace">5 012345 678900</text>
+
+  
+  <g transform="translate(125,100) scale(0.8)">
+    <path d="M-40,0 C-20,-28 25,-28 40,0 C25,28 -20,28 -40,0 Z" fill="#0F766E"/>
+    <path d="M-38,0 L-62,-20 L-56,0 L-62,20 Z" fill="#0F766E"/>
+    <circle cx="22" cy="-5" r="4" fill="#fff"/>
+    <path d="M0,-18 C6,-6 6,6 0,18" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>
+  </g>
+  <text x="125" y="170" font-size="22" font-weight="900" fill="#134E4A" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">OUR STORY</text>
+  <text x="26" y="210" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">It started in a tiny</text>
+<text x="26" y="235" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">harbour kitchen in</text>
+<text x="26" y="260" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">Bristol, where our</text>
+<text x="26" y="285" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">founder baked oats</text>
+<text x="26" y="310" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">with local honey and</text>
+<text x="26" y="335" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">danced while the</text>
+<text x="26" y="360" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">trays cooled.</text>
+<text x="26" y="385" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif"></text>
+<text x="26" y="410" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">Fourteen years on,</text>
+<text x="26" y="435" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">we still bake every</text>
+<text x="26" y="460" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">batch slowly, by hand,</text>
+<text x="26" y="485" font-size="16" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Georgia, serif">with the same joy.</text>
+  <text x="125" y="896" font-size="15" font-weight="700" fill="#0F766E" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">dancingfishfoods.co.uk</text>
+  <text x="125" y="924" font-size="15" font-weight="400" fill="#6B7280" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">@dancingfishgranola</text>
+
+  
+  <text x="975" y="90" font-size="20" font-weight="900" fill="#134E4A" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">HOW TO ENJOY</text>
+  <text x="876" y="130" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Serve 45g with</text>
+<text x="876" y="155" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">150ml of cold milk,</text>
+<text x="876" y="180" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">sprinkle over yogurt,</text>
+<text x="876" y="205" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">or enjoy by the</text>
+<text x="876" y="230" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">handful.</text>
+<text x="876" y="255" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif"></text>
+<text x="876" y="280" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">Serving suggestion</text>
+<text x="876" y="305" font-size="17" font-weight="400" fill="#1F2937" text-anchor="start" font-family="Helvetica, Arial, sans-serif">pictured on front.</text>
+  <circle cx="975" cy="420" r="46" fill="none" stroke="#16A34A" stroke-width="5"/>
+  <text x="975" y="436" font-size="48" font-weight="900" fill="#16A34A" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">V</text>
+  <text x="975" y="496" font-size="15" font-weight="600" fill="#16A34A" text-anchor="middle" font-family="Helvetica, Arial, sans-serif">Suitable for vegetarians</text>
+  <rect x="880" y="845" width="190" height="100" rx="50" fill="#0F766E"/>
+  <g transform="translate(930,895) scale(0.6)">
+    <path d="M-40,0 C-20,-28 25,-28 40,0 C25,28 -20,28 -40,0 Z" fill="#F59E0B"/>
+    <path d="M-38,0 L-62,-20 L-56,0 L-62,20 Z" fill="#F59E0B"/>
+    <circle cx="22" cy="-5" r="4" fill="#fff"/>
+    <path d="M0,-18 C6,-6 6,6 0,18" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/>
+  </g>
+  <text x="1010" y="903" font-size="20" font-weight="800" fill="#fff" text-anchor="middle" font-family="Georgia, serif">Dancing</text>
+<text x="1010" y="925" font-size="20" font-weight="800" fill="#fff" text-anchor="middle" font-family="Georgia, serif">Fish</text>
+
+</svg>
