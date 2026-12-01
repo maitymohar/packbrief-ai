@@ -7,3 +7,82 @@ body { @apply bg-slate-50 text-slate-900 antialiased; }
   .no-print { display: none !important; }
   body { background: white; }
 }
+
+/* ------------------------------------------------------------------ arrival animation
+   Timeline: dieline panels draw in (0-0.45s), scan line reads them (0.25-0.95s), brand and
+   tagline arrive, the overlay fades out at ~1.1s, then the page content rises in, staggered.
+   On later visits in the same session html[data-arrived] skips the intro (set in layout.tsx). */
+:root { --arrive-base: 1.15s; }
+html[data-arrived] { --arrive-base: 0s; }
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none; /* never blocks the page underneath */
+  background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f0fdfa 45%, #f8fafc 100%);
+  animation: splash-out 0.5s cubic-bezier(0.4, 0, 0.2, 1) 1.1s forwards;
+}
+html[data-arrived] .splash { display: none; }
+
+.splash-dieline { position: relative; display: flex; height: 92px; gap: 0; overflow: hidden; border-radius: 6px; }
+.splash-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 7px 0;
+  border: 2px dashed #94a3b8;
+  margin-left: -2px;
+  background: #fff;
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  animation: panel-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 0.08s);
+}
+.splash-panel span { position: absolute; top: 4px; left: 0; right: 0; text-align: center; font: 600 7px/1 ui-monospace, monospace; letter-spacing: 0.12em; color: #94a3b8; }
+.splash-panel i { display: block; height: 5px; border-radius: 3px; background: #e2e8f0; }
+.splash-panel i:nth-child(3) { width: 70%; }
+.splash-panel i:nth-child(4) { width: 85%; background: #ccfbf1; }
+.splash-scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  left: 0;
+  background: #0f766e;
+  box-shadow: 0 0 14px 4px rgba(20, 184, 166, 0.55);
+  opacity: 0;
+  animation: scan 0.7s cubic-bezier(0.45, 0, 0.55, 1) 0.25s both;
+}
+.splash-brand { opacity: 0; animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s both; }
+.splash-tag { opacity: 0; animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s both; }
+
+/* Page content: add class "arrive" and optionally style --d for a stagger. */
+.arrive {
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--arrive-base) + var(--d, 0s));
+}
+.arrive-down {
+  animation: drop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--arrive-base);
+}
+
+@keyframes panel-in { to { opacity: 1; transform: none; } }
+@keyframes scan {
+  0% { opacity: 0; transform: translateX(0); }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(216px); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes splash-out { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .splash { display: none; }
+  .arrive, .arrive-down { animation: none; }
+}
+@media print { .splash { display: none; } }

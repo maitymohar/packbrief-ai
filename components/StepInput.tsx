@@ -65,7 +65,7 @@ export default function StepInput({
   return (
     <div className="mx-auto max-w-6xl">
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="arrive rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" style={{ ["--d" as string]: "0.1s" }}>
           <h2 className="mb-1 flex items-center gap-2 font-semibold">
             <ImageUp className="h-5 w-5 text-teal-700" /> Packaging artwork
           </h2>
@@ -133,7 +133,7 @@ export default function StepInput({
           {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
         </section>
 
-        <section className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="arrive flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" style={{ ["--d" as string]: "0.2s" }}>
           <h2 className="mb-1 flex items-center gap-2 font-semibold">
             <Mail className="h-5 w-5 text-teal-700" /> Product team email
           </h2>
@@ -147,7 +147,7 @@ export default function StepInput({
         </section>
       </div>
 
-      <div className="mt-6 flex flex-col items-center gap-2">
+      <div className="arrive mt-6 flex flex-col items-center gap-2" style={{ ["--d" as string]: "0.3s" }}>
         <div className="flex items-center gap-2 text-sm text-slate-600">
           <Cpu className="h-4 w-4 text-teal-700" />
           AI model:

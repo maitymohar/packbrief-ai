@@ -30,7 +30,7 @@ export default function Header({
     return () => document.removeEventListener("mousedown", close);
   }, [menu]);
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="arrive-down no-print sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-4 px-6 py-3">
         <div className="flex items-center gap-2">
           <div className="grid h-9 w-9 place-items-center rounded-lg bg-teal-700 text-white">
