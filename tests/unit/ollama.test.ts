@@ -51,6 +51,18 @@ describe("callOllamaJSON", () => {
     await expect(callOllamaJSON({ system: "s", prompt: "p" })).resolves.toEqual({ a: "x}y", b: { c: 1 } });
   });
 
+  it("sends OLLAMA_API_KEY as a Bearer token for the tunnel, and explains a wrong token", async () => {
+    process.env.OLLAMA_API_KEY = "tunnel-token";
+    const fetchMock = vi.fn().mockResolvedValue(ndjsonResponse([{ message: { content: "{}" } }, { done: true }]));
+    vi.stubGlobal("fetch", fetchMock);
+    const { callOllamaJSON } = await import("@/lib/ollama");
+    await callOllamaJSON({ system: "s", prompt: "p" });
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer tunnel-token");
+    fetchMock.mockResolvedValue(new Response("Unauthorized", { status: 401 }));
+    await expect(callOllamaJSON({ system: "s", prompt: "p" })).rejects.toThrow(/OLLAMA_API_KEY must match/);
+    delete process.env.OLLAMA_API_KEY;
+  });
+
   it("explains when Ollama isn't running", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
     const { callOllamaJSON } = await import("@/lib/ollama");

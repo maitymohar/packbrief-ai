@@ -51,9 +51,10 @@ Add one or more keys to `.env.local` and restart. Then upload any PNG/JPG/WEBP a
 | Claude | `ANTHROPIC_API_KEY` ([console](https://console.anthropic.com/settings/keys)) | `claude-opus-5-5` (`CLAUDE_MODEL`) | Streaming, adaptive thinking at `high` effort, server-side refusal fallback enabled (`fallbacks: "default"`) |
 | Gemini | `GEMINI_API_KEY` ([AI Studio](https://aistudio.google.com/apikey)) | `gemini-3.1-pro-preview` (`GEMINI_MODEL`) | `responseMimeType: application/json` |
 | OpenAI | `OPENAI_API_KEY` ([platform](https://platform.openai.com/api-keys)) | `gpt-5.5` (`OPENAI_MODEL`) | Chat Completions, `response_format: json_object`, image `detail: high` |
+| OpenRouter | `OPENROUTER_API_KEY` ([keys](https://openrouter.ai/keys), free account) | `google/gemma-4-31b-it:free` (`OPENROUTER_MODEL`) | **Free vision models** (ids ending `:free`) with a daily request limit. OpenAI-compatible Chat Completions, `response_format: json_object` |
 | Local (Ollama) | none: set `OLLAMA_MODEL` | e.g. `qwen2.5vl:7b` (`OLLAMA_MODEL`) | Free, runs on your machine. Native `/api/chat`, `format: json`, `OLLAMA_NUM_CTX` (default 32768), reply capped by `OLLAMA_NUM_PREDICT` (default 6144). Less accurate and slower than the hosted models |
 
-With more than one key set, an **AI model** dropdown appears under the inputs in Step 1. `AI_PROVIDER=claude|gemini|openai|ollama` sets the default, which is Claude. All providers use the same prompts (`lib/prompts.ts`) and JSON schema.
+With more than one key set, an **AI model** dropdown appears under the inputs in Step 1. `AI_PROVIDER=claude|gemini|openai|openrouter|ollama` sets the default, which is Claude. All providers use the same prompts (`lib/prompts.ts`) and JSON schema.
 
 ## Deploy with Docker (Google Cloud Run)
 
@@ -97,9 +98,24 @@ gcloud run deploy packbrief-ai --source . --region us-central1 \
   --set-secrets ANTHROPIC_API_KEY=anthropic-api-key:latest
 ```
 
-It prints the public URL when it finishes. Leave out `--set-secrets` to deploy the free demo mode. For Gemini or OpenAI, create `gemini-api-key` / `openai-api-key` the same way and add `GEMINI_API_KEY=gemini-api-key:latest` (comma-separated) to `--set-secrets`.
+It prints the public URL when it finishes. Leave out `--set-secrets` to deploy the free demo mode. For Gemini, OpenAI or OpenRouter, create `gemini-api-key` / `openai-api-key` / `openrouter-api-key` the same way and add e.g. `OPENROUTER_API_KEY=openrouter-api-key:latest` (comma-separated) to `--set-secrets`.
 
-Why these flags: an audit or brief can take 30-80 s, so `--timeout 300` matches the routes' limit; 2 GiB leaves room for the OCR worker; `--min-instances 0` scales to zero when idle (the first visit after a quiet spell takes a few seconds), and `--max-instances 2` caps the bill. The local Ollama model is not available on Cloud Run: it needs about 8 GB of memory.
+Why these flags: an audit or brief can take 30-80 s, so `--timeout 300` matches the routes' limit; 2 GiB leaves room for the OCR worker; `--min-instances 0` scales to zero when idle (the first visit after a quiet spell takes a few seconds), and `--max-instances 2` caps the bill. Running Ollama inside Cloud Run is not practical: with no GPU a 7B vision model takes several minutes per step. Use one of the free options below instead.
+
+### Live AI with no paid credits
+
+**1. Free OpenRouter models (always on).** Create a free account and key at [openrouter.ai/keys](https://openrouter.ai/keys), store it as the secret `openrouter-api-key` (as above) and deploy with `--set-secrets OPENROUTER_API_KEY=openrouter-api-key:latest --set-env-vars AI_PROVIDER=openrouter`. The default model is `google/gemma-4-31b-it:free`; set `OPENROUTER_MODEL` to another free vision model if it is busy. Free models have a daily request limit and are less accurate than the paid ones, but the rule checks and OCR still run in full.
+
+**2. The Ollama model on your laptop, through a tunnel (backup).** The deployed app calls Ollama on your Mac, so it is as fast as running locally. With Ollama running:
+
+```bash
+brew install cloudflared            # once
+node scripts/ollama-tunnel.mjs      # keep this window open during the demo
+```
+
+It starts a proxy that forwards only `POST /api/chat` (and a health check) to Ollama, and only with a secret token (made once and kept in `.cache/ollama-tunnel-token`, git-ignored), then opens a free Cloudflare quick tunnel to it and prints the public URL plus the `gcloud run services update ... OLLAMA_URL=... OLLAMA_API_KEY=...` command to point the service at it. The URL changes each time the tunnel starts, so run that command again after a restart. The laptop must stay awake and online.
+
+cloudflared needs outbound port 7844. If it prints `dial tcp ...:7844: i/o timeout`, the network blocks it: try `TUNNEL_PROTOCOL=http2 node scripts/ollama-tunnel.mjs`, or another network such as a phone hotspot.
 
 ## Rule checks (AI + code)
 
@@ -154,10 +170,12 @@ components/               Header/stepper, StepInput, StepAudit, Workbench, Artwo
 lib/ai.ts                 Provider routing
 lib/claude.ts             Claude client (@anthropic-ai/sdk)
 lib/gemini.ts             Gemini REST client
+lib/openai.ts, openrouter.ts, ollama.ts  OpenAI, OpenRouter (free models) and local Ollama clients
 lib/prompts.ts            System prompts and JSON schemas
 lib/demo/                 Demo email, artwork layout and mock responses
 public/demo/              Sample carton artwork (front, back, both sides) as PNG + SVG
-scripts/                  Regenerates the demo artwork; fetch-ocr-model.mjs bakes the OCR model into the image
+scripts/                  Regenerates the demo artwork; fetch-ocr-model.mjs bakes the OCR model into the image;
+                          ollama-tunnel.mjs shares the laptop's Ollama with a deployed copy
 Dockerfile                Production image for Cloud Run / any Docker host
 ```
 

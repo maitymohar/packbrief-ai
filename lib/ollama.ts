@@ -9,6 +9,8 @@ import { parseJSONLoose, type ImageInput } from "./gemini";
 /** Opt-in: the provider is offered only when OLLAMA_MODEL is set. */
 export const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "";
 export const OLLAMA_URL = (process.env.OLLAMA_URL || "http://localhost:11434").replace(/\/+$/, "");
+// Optional: sent as a Bearer token, for an Ollama reached through scripts/ollama-tunnel.mjs.
+const OLLAMA_API_KEY = process.env.OLLAMA_API_KEY || "";
 // 32k fits a 2400px artwork (~7k image tokens on Qwen2.5-VL) plus prompts, audit JSON and the reply.
 const NUM_CTX = Number(process.env.OLLAMA_NUM_CTX) || 32768;
 // Cap the reply: small models sometimes loop until the context is full, which can take many minutes.
@@ -54,6 +56,8 @@ export class JsonEnd {
 }
 
 export function ollamaErrorMessage(status: number, body: string): string {
+  if (status === 401) return "The Ollama tunnel rejected the token (401). OLLAMA_API_KEY must match the token printed by scripts/ollama-tunnel.mjs.";
+  if (status === 502 || status === 530) return `Can't reach the Ollama tunnel at ${OLLAMA_URL}. Is the laptop on, with Ollama and scripts/ollama-tunnel.mjs running?`;
   if (status === 404 || /not found/i.test(body)) {
     return `Local model "${OLLAMA_MODEL}" is not installed. Run: ollama pull ${OLLAMA_MODEL}`;
   }
@@ -67,7 +71,7 @@ export async function callOllamaJSON<T>(opts: { system: string; prompt: string; 
   try {
     res = await fetch(`${OLLAMA_URL}/api/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(OLLAMA_API_KEY ? { Authorization: `Bearer ${OLLAMA_API_KEY}` } : {}) },
       signal: opts.signal,
       body: JSON.stringify({
         model: OLLAMA_MODEL,

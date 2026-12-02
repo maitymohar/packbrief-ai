@@ -40,6 +40,7 @@ describe("provider routing", () => {
     delete process.env.ANTHROPIC_API_KEY;
     delete process.env.GEMINI_API_KEY;
     delete process.env.OPENAI_API_KEY;
+    delete process.env.OPENROUTER_API_KEY;
     delete process.env.OLLAMA_MODEL;
     delete process.env.AI_PROVIDER;
     if (a) process.env.ANTHROPIC_API_KEY = a;
@@ -79,6 +80,15 @@ describe("provider routing", () => {
     process.env.OLLAMA_MODEL = "qwen2.5vl:7b";
     expect(availableProviders()).toEqual(["ollama"]);
     expect(resolveProvider()).toBe("ollama");
+  });
+  it("offers OpenRouter when OPENROUTER_API_KEY is set, after the paid providers", () => {
+    set();
+    process.env.OPENROUTER_API_KEY = "or";
+    expect(availableProviders()).toEqual(["openrouter"]);
+    expect(resolveProvider()).toBe("openrouter");
+    process.env.OLLAMA_MODEL = "qwen2.5vl:7b";
+    expect(availableProviders()).toEqual(["openrouter", "ollama"]);
+    expect(resolveProvider("ollama")).toBe("ollama");
   });
   it("ignores an unknown requested provider and uses AI_PROVIDER", () => {
     set("a", undefined, "openai", "o");
