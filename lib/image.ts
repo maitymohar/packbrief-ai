@@ -1,10 +1,11 @@
 import type { Box2D } from "./types";
 
 /**
- * Claude rejects images over 5 MB and Gemini inline data has a similar ceiling, so keep every
- * upload's decoded bytes comfortably below that. (Base64 is ~4/3 of the decoded size.)
+ * Claude rejects images over 5 MB, and Vercel rejects request bodies over 4.5 MB (the image is
+ * sent as base64, ~4/3 of its size, plus the email and audit). 2.5 MB keeps every request under
+ * both; a 2400px artwork re-encoded as JPEG is usually well below it.
  */
-export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 2.5 * 1024 * 1024;
 export const DEFAULT_MAX_SIDE = 2400;
 
 /** Decoded byte size of a base64 data URL (or raw base64). */

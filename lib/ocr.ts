@@ -1,9 +1,11 @@
 /**
  * Server-side text recognition (Tesseract, runs locally) used to pin findings and brief rows to
  * the exact place their text appears on the artwork. One worker is created and reused.
- * The English model is downloaded once and cached in .cache/tesseract.
+ * The English model is downloaded once and cached in .cache/tesseract (or the system temp
+ * folder where the app folder is read-only, as on Vercel).
  */
 import { mkdirSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import type { Box2D } from "./types";
 
@@ -27,13 +29,28 @@ type Worker = Awaited<ReturnType<typeof import("tesseract.js")["createWorker"]>>
 let workerPromise: Promise<Worker> | null = null;
 let queue: Promise<unknown> = Promise.resolve();
 
+/**
+ * Where Tesseract keeps its language model. It only writes into a folder that exists, and fails
+ * silently otherwise, so the folder is created here. Serverless hosts (Vercel, AWS Lambda) have a
+ * read-only app folder: fall back to the system temp folder there.
+ */
+export function ocrCachePath(cwd = process.cwd(), tmp = os.tmpdir()): string {
+  for (const dir of [path.join(cwd, ".cache", "tesseract"), path.join(tmp, "packbrief-tesseract")]) {
+    try {
+      mkdirSync(dir, { recursive: true });
+      return dir;
+    } catch {
+      /* read-only: try the next one */
+    }
+  }
+  return tmp;
+}
+
 async function getWorker(): Promise<Worker> {
   if (!workerPromise) {
     workerPromise = (async () => {
       const { createWorker, PSM } = await import("tesseract.js");
-      // Tesseract only writes its cache into a folder that exists, and fails silently otherwise.
-      const cachePath = path.join(process.cwd(), ".cache", "tesseract");
-      mkdirSync(cachePath, { recursive: true });
+      const cachePath = ocrCachePath();
       const w = await createWorker("eng", 1, { cachePath });
       // Packaging is scattered text in many panels, not one column.
       await w.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT, debug_file: "/dev/null" });

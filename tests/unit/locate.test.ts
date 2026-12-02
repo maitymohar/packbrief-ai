@@ -72,3 +72,22 @@ describe("text recognition on the demo artwork", () => {
     expect(pinRows([row], ocr.words)[0].box_2d).toEqual([1, 2, 3, 4]);
   });
 });
+
+describe("ocrCachePath", () => {
+  it("uses .cache/tesseract in a writable app folder, and the temp folder when it is read-only", async () => {
+    const { mkdtempSync, chmodSync, existsSync } = await import("node:fs");
+    const os = await import("node:os");
+    const path = await import("node:path");
+    const { ocrCachePath } = await import("@/lib/ocr");
+    const app = mkdtempSync(path.join(os.tmpdir(), "pb-app-"));
+    const tmp = mkdtempSync(path.join(os.tmpdir(), "pb-tmp-"));
+    expect(ocrCachePath(app, tmp)).toBe(path.join(app, ".cache", "tesseract"));
+
+    const readOnly = mkdtempSync(path.join(os.tmpdir(), "pb-ro-"));
+    chmodSync(readOnly, 0o555);
+    const dir = ocrCachePath(readOnly, tmp);
+    chmodSync(readOnly, 0o755);
+    expect(dir).toBe(path.join(tmp, "packbrief-tesseract"));
+    expect(existsSync(dir)).toBe(true);
+  });
+});

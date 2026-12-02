@@ -56,6 +56,29 @@ Add one or more keys to `.env.local` and restart. Then upload any PNG/JPG/WEBP a
 
 With more than one key set, an **AI model** dropdown appears under the inputs in Step 1. `AI_PROVIDER=claude|gemini|openai|openrouter|ollama` sets the default, which is Claude. All providers use the same prompts (`lib/prompts.ts`) and JSON schema.
 
+## Put it live from your Mac (free, with the local model)
+
+The simplest free way to give judges a working link: your Mac runs the app and Ollama, and [ngrok](https://ngrok.com) gives it a public HTTPS address (it uses port 443, so it works on networks that block other tunnels). No cloud account or card is needed.
+
+One-time setup:
+
+```bash
+brew install ngrok
+ollama pull qwen2.5vl:7b
+# free account: https://dashboard.ngrok.com/signup, then copy your token from
+# https://dashboard.ngrok.com/get-started/your-authtoken and run:
+ngrok config add-authtoken <your token>
+```
+
+Then, with the Ollama app open:
+
+```bash
+npm run live                 # builds, starts the app, prints the public link
+npm run live -- --no-build   # faster restart, reuses the last build
+```
+
+What it does: checks Ollama and the model, loads the model into memory so the first visitor doesn't wait, starts the production server with **only the local model offered** (paid keys in `.env` are ignored so visitors can't spend them; `LIVE_KEEP_KEYS=1` keeps them), and opens the ngrok link. The free ngrok plan gives one fixed `*.ngrok-free.app` address, about 1 GB of traffic a month, and shows visitors a one-time "You are about to visit" page. The Mac must stay awake and online; one audit runs at a time (about 35-80 s each) and others wait. Ctrl+C takes the site offline.
+
 ## Deploy with Docker (Google Cloud Run)
 
 The `Dockerfile` builds a small production image (about 370 MB) with the OCR model already inside, so text recognition works with no download. API keys are given when the container starts and are never copied into the image.
@@ -175,7 +198,8 @@ lib/prompts.ts            System prompts and JSON schemas
 lib/demo/                 Demo email, artwork layout and mock responses
 public/demo/              Sample carton artwork (front, back, both sides) as PNG + SVG
 scripts/                  Regenerates the demo artwork; fetch-ocr-model.mjs bakes the OCR model into the image;
-                          ollama-tunnel.mjs shares the laptop's Ollama with a deployed copy
+                          ollama-tunnel.mjs shares the laptop's Ollama with a deployed copy;
+                          live.mjs (npm run live) puts the app live from this Mac via ngrok
 Dockerfile                Production image for Cloud Run / any Docker host
 ```
 
