@@ -55,6 +55,52 @@ Add one or more keys to `.env.local` and restart. Then upload any PNG/JPG/WEBP a
 
 With more than one key set, an **AI model** dropdown appears under the inputs in Step 1. `AI_PROVIDER=claude|gemini|openai|ollama` sets the default, which is Claude. All providers use the same prompts (`lib/prompts.ts`) and JSON schema.
 
+## Deploy with Docker (Google Cloud Run)
+
+The `Dockerfile` builds a small production image (about 370 MB) with the OCR model already inside, so text recognition works with no download. API keys are given when the container starts and are never copied into the image.
+
+### Try the image locally
+
+```bash
+docker build -t packbrief-ai .
+docker run -p 8080:8080 packbrief-ai                                # demo mode, no key
+docker run -p 8080:8080 -e ANTHROPIC_API_KEY=sk-ant-... packbrief-ai # live mode
+```
+
+Open http://localhost:8080. Any of `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_API_KEY`, `AI_PROVIDER` and the model overrides from `.env.example` can be passed with `-e`.
+
+### Deploy to Cloud Run
+
+You need a Google Cloud project with billing turned on (Cloud Run has a monthly free allowance, so a hackathon's traffic normally costs nothing) and the [gcloud CLI](https://cloud.google.com/sdk/docs/install).
+
+```bash
+gcloud auth login
+gcloud config set project YOUR_PROJECT_ID
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com secretmanager.googleapis.com
+```
+
+Store each API key you use in Secret Manager (once), and let Cloud Run read it:
+
+```bash
+printf '%s' 'sk-ant-...' | gcloud secrets create anthropic-api-key --data-file=-
+gcloud secrets add-iam-policy-binding anthropic-api-key \
+  --member="serviceAccount:$(gcloud projects describe $(gcloud config get-value project) --format='value(projectNumber)')-compute@developer.gserviceaccount.com" \
+  --role=roles/secretmanager.secretAccessor
+```
+
+Build and deploy from this folder (Cloud Build uses the `Dockerfile`):
+
+```bash
+gcloud run deploy packbrief-ai --source . --region us-central1 \
+  --allow-unauthenticated --memory 2Gi --cpu 1 --timeout 300 \
+  --min-instances 0 --max-instances 2 \
+  --set-secrets ANTHROPIC_API_KEY=anthropic-api-key:latest
+```
+
+It prints the public URL when it finishes. Leave out `--set-secrets` to deploy the free demo mode. For Gemini or OpenAI, create `gemini-api-key` / `openai-api-key` the same way and add `GEMINI_API_KEY=gemini-api-key:latest` (comma-separated) to `--set-secrets`.
+
+Why these flags: an audit or brief can take 30-80 s, so `--timeout 300` matches the routes' limit; 2 GiB leaves room for the OCR worker; `--min-instances 0` scales to zero when idle (the first visit after a quiet spell takes a few seconds), and `--max-instances 2` caps the bill. The local Ollama model is not available on Cloud Run: it needs about 8 GB of memory.
+
 ## Rule checks (AI + code)
 
 The AI reads the artwork and the email. Then `lib/rules` re-checks the regulatory traps **in plain code**, so they are caught even when a small or local model misses them:
@@ -111,7 +157,8 @@ lib/gemini.ts             Gemini REST client
 lib/prompts.ts            System prompts and JSON schemas
 lib/demo/                 Demo email, artwork layout and mock responses
 public/demo/              Sample carton artwork (front, back, both sides) as PNG + SVG
-scripts/                  Regenerates the demo artwork (dev only)
+scripts/                  Regenerates the demo artwork; fetch-ocr-model.mjs bakes the OCR model into the image
+Dockerfile                Production image for Cloud Run / any Docker host
 ```
 
 Regenerate the demo artwork (optional): `node --experimental-strip-types scripts/render-demo-art.ts`, then `node scripts/svg-to-png.mjs` (needs Playwright).

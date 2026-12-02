@@ -3,6 +3,7 @@
  * the exact place their text appears on the artwork. One worker is created and reused.
  * The English model is downloaded once and cached in .cache/tesseract.
  */
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type { Box2D } from "./types";
 
@@ -30,7 +31,10 @@ async function getWorker(): Promise<Worker> {
   if (!workerPromise) {
     workerPromise = (async () => {
       const { createWorker, PSM } = await import("tesseract.js");
-      const w = await createWorker("eng", 1, { cachePath: path.join(process.cwd(), ".cache", "tesseract") });
+      // Tesseract only writes its cache into a folder that exists, and fails silently otherwise.
+      const cachePath = path.join(process.cwd(), ".cache", "tesseract");
+      mkdirSync(cachePath, { recursive: true });
+      const w = await createWorker("eng", 1, { cachePath });
       // Packaging is scattered text in many panels, not one column.
       await w.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT, debug_file: "/dev/null" });
       return w;
