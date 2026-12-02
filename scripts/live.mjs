@@ -11,8 +11,9 @@
 // visitors can't spend them. Set LIVE_KEEP_KEYS=1 to keep them.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import net from "node:net";
 
-const PORT = Number(process.env.PORT) || 3000;
+let PORT = Number(process.env.PORT) || 3000;
 const OLLAMA = (process.env.OLLAMA_URL || "http://127.0.0.1:11434").replace(/\/+$/, "");
 const env = readEnvFile(".env");
 const MODEL = process.env.OLLAMA_MODEL || env.OLLAMA_MODEL || "qwen2.5vl:7b";
@@ -43,6 +44,15 @@ process.on("SIGINT", () => {
 });
 process.on("SIGTERM", () => stop(0));
 
+/** True if nothing is listening on the port (checks IPv4 and IPv6, as Next.js listens on both). */
+function portFree(port) {
+  return new Promise((resolve) => {
+    const srv = net.createServer();
+    srv.once("error", () => resolve(false));
+    srv.listen(port, "::", () => srv.close(() => resolve(true)));
+  });
+}
+
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function checkOllama() {
@@ -69,6 +79,9 @@ async function startServer() {
     const b = spawnSync("npx", ["next", "build"], { stdio: "inherit" });
     if (b.status !== 0) fail("The build failed (see above).");
   }
+  const wanted = PORT;
+  while (!(await portFree(PORT))) PORT++;
+  if (PORT !== wanted) console.log(`Port ${wanted} is busy (another server is running there), using ${PORT}.`);
   const serverEnv = { ...process.env, PORT: String(PORT), AI_PROVIDER: "ollama", OLLAMA_MODEL: MODEL, OLLAMA_URL: OLLAMA };
   if (process.env.LIVE_KEEP_KEYS !== "1") {
     // Empty values win over .env, which Next.js only reads for variables that aren't set.
@@ -80,8 +93,12 @@ async function startServer() {
     const s = String(d);
     if (!/boxClipToRectangle|pixScanForForeground/.test(s)) process.stderr.write(s);
   });
-  server.on("exit", (code) => fail(`The app server stopped (code ${code}).`));
-  for (let i = 0; i < 60; i++) {
+  let exited = false;
+  server.on("exit", (code) => {
+    exited = true;
+    fail(`The app server stopped (code ${code}).`);
+  });
+  for (let i = 0; i < 60 && !exited; i++) {
     try {
       const r = await fetch(`http://127.0.0.1:${PORT}/api/provider`);
       if (r.ok) {
@@ -128,8 +145,13 @@ async function startNgrok() {
       }
       if (j.lvl === "eror" || j.err && j.err !== "<nil>") {
         const msg = String(j.err || j.msg);
-        if (/ERR_NGROK_4018|authtoken|authentication/i.test(msg)) {
-          fail("ngrok needs your free account's token. Sign up at https://dashboard.ngrok.com/signup, copy the token from https://dashboard.ngrok.com/get-started/your-authtoken, then run: ngrok config add-authtoken <your token>");
+        const code = (msg.match(/ERR_NGROK_\d+/) || [""])[0];
+        console.error(`ngrok said: ${msg.replace(/[A-Za-z0-9_]{30,}/g, "[hidden]").split("\n")[0].slice(0, 300)}`);
+        if (/ERR_NGROK_80\d\d|CRL|TLS connection|context deadline|i\/o timeout/i.test(msg)) {
+          fail("ngrok can't reach its servers: this network is blocking the secure connection to ngrok (common on college, office and some ISP networks, or with a VPN / antivirus web filter). Try a phone hotspot or another Wi-Fi, or turn off the VPN / web filter, then run npm run live again. Check with: ngrok diagnose");
+        }
+        if (/ERR_NGROK_(4018|105|107|108)|invalid authtoken|authtoken.*(invalid|required)/i.test(msg)) {
+          fail(`ngrok didn't accept the saved token${code ? ` (${code})` : ""}. Copy the CURRENT token from https://dashboard.ngrok.com/get-started/your-authtoken (if you reset it, the old one stops working), then run: ngrok config add-authtoken <your token>`);
         }
         if (!shown) console.error(`ngrok: ${msg.slice(0, 300)}`);
       }
